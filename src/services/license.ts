@@ -1,21 +1,27 @@
 import type { ExamId } from '../data/exams';
-import type { License, PlanId } from '../models/plan';
-import { examFromProductName, getLicense, saveLicense } from './entitlements';
+import type { BillingInterval, License, PlanId } from '../models/plan';
+import { creditEnergy } from './energy';
+import { examFromProductName, getLicense, normalizePlanId, planFromProductName, saveLicense } from './entitlements';
 import { tr } from '../i18n';
 
 /**
  * License validation behind an interface, so the provider can change without touching the UI.
- *
- * Default: Lemon Squeezy license keys. Lemon Squeezy is a Merchant of Record (handles VAT and invoices,
- * pays out to an Israeli bank), and its license API is designed to be called from client apps, which
- * suits a static site with no backend: the buyer gets a key by email and pastes it on /upgrade.
+ * Default: Lemon Squeezy license keys (Merchant of Record — VAT/invoices).
  */
 export interface LicenseValidator {
-  validate(key: string): Promise<{ valid: boolean; plan: PlanId; validUntil: string; examId?: ExamId } | { valid: false; error: string }>;
+  validate(key: string): Promise<
+    | { valid: true; plan: PlanId | 'energy'; validUntil: string; examId?: ExamId; energy?: number; billing?: BillingInterval }
+    | { valid: false; error: string }
+  >;
 }
 
-/** Access length of one "exam pass" purchase when the key itself has no expiry. */
-const PASS_DAYS = Number(import.meta.env.VITE_PASS_DAYS ?? 90);
+const PASS_DAYS = Number((() => {
+  try {
+    return import.meta.env?.VITE_PASS_DAYS ?? 90;
+  } catch {
+    return 90;
+  }
+})());
 
 export class LemonSqueezyLicenseValidator implements LicenseValidator {
   async validate(key: string) {
@@ -33,9 +39,13 @@ export class LemonSqueezyLicenseValidator implements LicenseValidator {
     if (!json.valid) return { valid: false as const, error: json.error ?? tr('הקוד לא תקף', 'This key is not valid') };
     const created = Date.parse(json.license_key?.created_at ?? '') || Date.now();
     const validUntil = json.license_key?.expires_at ?? new Date(created + PASS_DAYS * 86_400_000).toISOString();
-    // One product (or variant) per exam: "SAT", "Psychometric"… decides which exam the key unlocks.
-    const examId = examFromProductName(json.meta?.product_name, json.meta?.variant_name);
-    return { valid: true as const, plan: 'pass' as const, validUntil, examId };
+    const parsed = planFromProductName(json.meta?.product_name, json.meta?.variant_name);
+    if (parsed.plan === 'energy') {
+      return { valid: true as const, plan: 'energy' as const, validUntil, energy: parsed.energy ?? 15 };
+    }
+    const plan = normalizePlanId(parsed.plan);
+    const examId = parsed.examId ?? examFromProductName(json.meta?.product_name, json.meta?.variant_name);
+    return { valid: true as const, plan, validUntil, examId };
   }
 }
 
@@ -47,8 +57,19 @@ export async function activateLicense(rawKey: string, validator: LicenseValidato
   if (!KEY_FORMAT.test(key)) return tr('פורמט הקוד לא תקין', 'Invalid key format');
   try {
     const result = await validator.validate(key);
-    if (!result.valid) return 'error' in result ? result.error : tr('הקוד לא תקף', 'This key is not valid');
-    const license: License = { key, plan: result.plan, validUntil: result.validUntil, checkedAt: Date.now(), examId: 'examId' in result ? result.examId : undefined };
+    if (!result.valid) return result.error;
+    if (result.plan === 'energy') {
+      creditEnergy(result.energy ?? 15);
+      return null;
+    }
+    const license: License = {
+      key,
+      plan: result.plan,
+      validUntil: result.validUntil,
+      checkedAt: Date.now(),
+      examId: result.examId,
+      billing: result.billing,
+    };
     saveLicense(license);
     return null;
   } catch {
@@ -62,8 +83,17 @@ export async function refreshLicense(validator: LicenseValidator = new LemonSque
   if (!current || Date.now() - current.checkedAt < 86_400_000) return;
   try {
     const result = await validator.validate(current.key);
-    if (result.valid) saveLicense({ ...current, validUntil: result.validUntil, checkedAt: Date.now(), examId: 'examId' in result ? result.examId : current.examId });
-    else saveLicense(null);
+    if (result.valid && result.plan !== 'energy') {
+      saveLicense({
+        ...current,
+        plan: result.plan,
+        validUntil: result.validUntil,
+        checkedAt: Date.now(),
+        examId: result.examId ?? current.examId,
+      });
+    } else if (!result.valid) {
+      saveLicense(null);
+    }
   } catch {
     /* offline: keep the license until OFFLINE_GRACE_MS runs out */
   }

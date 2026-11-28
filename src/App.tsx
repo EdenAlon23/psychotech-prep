@@ -3,6 +3,7 @@ import { HashRouter, NavLink, Route, Routes, Link, useLocation } from 'react-rou
 import { currentExam } from './services/profile';
 import HomePage from './pages/HomePage';
 import { DEVELOPER } from './components/DeveloperCard';
+import AdSlot from './components/AdSlot';
 import PremiumGate from './components/PremiumGate';
 import { refreshCloudSession } from './services/cloud';
 import { paywallEnabled } from './services/entitlements';
@@ -75,10 +76,12 @@ export default function App() {
           <ExamChip />
           <nav className="nav" aria-label={t('ניווט ראשי', 'Main navigation')}>
             {navFor(lang).map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{t(n.he, n.en)}</NavLink>)}
+            <NavLink to="/upgrade">{t('מסלולים', 'Plans')}</NavLink>
             <NavLink to="/settings" aria-label={t('הגדרות', 'Settings')}>⚙️</NavLink>
           </nav>
         </div>
       </header>
+      <AdSlot placement="banner" />
       <main className="container">
         <Suspense fallback={<div className="empty"><span className="spinner" aria-label={t('טוען', 'Loading')} /></div>}>
           <PageTransition>

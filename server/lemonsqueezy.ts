@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { examFromProductName } from "./entitlements";
+import { planFromProductName } from "./entitlements";
 
 export function verifyLemonSignature(
   rawBody: string,
@@ -25,7 +25,10 @@ export interface ParsedLemonGrant {
   email: string | null;
   licenseKey: string | null;
   validUntil: string;
+  plan: "plus" | "pro" | "org" | "energy";
   examId: string | undefined;
+  energy?: number;
+  seats?: number;
   productName?: string;
   variantName?: string;
 }
@@ -47,6 +50,7 @@ export function parseLemonWebhook(rawBody: string): ParsedLemonGrant | null {
         status?: string;
         created_at?: string;
         expires_at?: string | null;
+        renews_at?: string | null;
         key?: string;
         product_name?: string;
         variant_name?: string;
@@ -63,10 +67,12 @@ export function parseLemonWebhook(rawBody: string): ParsedLemonGrant | null {
   const created = Date.parse(attrs.created_at ?? "") || Date.now();
   const validUntil =
     attrs.expires_at ??
+    attrs.renews_at ??
     new Date(created + PASS_DAYS * 86_400_000).toISOString();
 
   const productName = attrs.product_name;
   const variantName = attrs.variant_name;
+  const parsed = planFromProductName(productName, variantName);
 
   return {
     externalEventId,
@@ -74,7 +80,10 @@ export function parseLemonWebhook(rawBody: string): ParsedLemonGrant | null {
     email,
     licenseKey: attrs.key ?? null,
     validUntil,
-    examId: examFromProductName(productName, variantName),
+    plan: parsed.plan,
+    examId: parsed.examId,
+    energy: parsed.energy,
+    seats: parsed.seats,
     productName,
     variantName,
   };

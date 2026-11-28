@@ -1,19 +1,31 @@
 import type { ExamId } from '../data/exams';
 
-/** Commercial plans. 'pass' = one-time payment for a fixed period (fits exam prep better than a subscription). */
-export type PlanId = 'free' | 'pass';
+/**
+ * Commercial plans.
+ * - free: ads + daily energy
+ * - plus: one exam, no ads (legacy license plan "pass" maps here)
+ * - pro: all exams, no ads
+ * - org: seat membership, all exams, no ads
+ */
+export type PlanId = 'free' | 'plus' | 'pro' | 'org';
 
-/** Every paywall point in the app, in one list. */
+/** Legacy one-exam pass keys still use this in storage; treated as plus. */
+export type LegacyPlanId = PlanId | 'pass';
+
+export type BillingInterval = 'month' | 'year' | 'once';
+
+/** Every paywall / energy point in the app, in one list. */
 export type FeatureKey =
-  | 'simulation_short'      // the 25-minute simulation
-  | 'simulation_all'        // full / Hebrew / verbal / quantitative simulations
-  | 'practice_questions'    // questions per day in topic practice
-  | 'focus_practice'        // adaptive "weak spots" practice
-  | 'mistakes_retry'        // retrying the mistakes notebook
-  | 'interview_coach'       // interview questions, STAR, story bank
-  | 'personality_analysis'; // consistency / social-desirability analysis
+  | 'simulation_short'
+  | 'simulation_all'
+  | 'practice_questions'
+  | 'focus_practice'
+  | 'mistakes_retry'
+  | 'interview_coach'
+  | 'personality_analysis'
+  | 'simulation_full_trial';
 
-/** null = unlimited, 0 = locked, n = daily limit. */
+/** null = unlimited, 0 = locked, n = daily/lifetime limit. */
 export type Limit = number | null;
 
 export interface License {
@@ -23,10 +35,11 @@ export interface License {
   validUntil: string;
   /** Last successful online check (ms). Offline use is allowed for a grace period after it. */
   checkedAt: number;
-  /** The exam this pass was bought for. Missing = all exams (keys issued before per-exam passes). */
+  /** The exam this plus/pass was bought for. Missing = all exams (legacy / pro / org). */
   examId?: ExamId;
+  billing?: BillingInterval;
 }
 
 export type Access =
   | { allowed: true; remaining: number | null }
-  | { allowed: false; reason: 'locked' | 'daily_limit' };
+  | { allowed: false; reason: 'locked' | 'daily_limit' | 'no_energy' };

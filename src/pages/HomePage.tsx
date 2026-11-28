@@ -8,8 +8,12 @@ import { launchPlan } from '../services/launcher';
 import { getAttempts, getMistakes } from '../services/storage';
 import { estimateScore, examById, examSections, getProfile, sectionAbility, todaysPlan } from '../services/profile';
 import type { QuizPlan } from '../models/attempt';
+import AdSlot from '../components/AdSlot';
 import { DeveloperCard } from '../components/DeveloperCard';
+import UpgradeNudge from '../components/UpgradeNudge';
 import { sectionText, useT } from '../i18n';
+import { getEnergyBalance, energyUnlimited } from '../services/energy';
+import { paywallEnabled } from '../services/entitlements';
 
 function useNow() {
   const [now, setNow] = useState(Date.now());
@@ -68,7 +72,15 @@ export default function HomePage() {
           </div>
         </div>
         <div className="hero-credit"><DeveloperCard /></div>
+        {paywallEnabled() && !energyUnlimited() && (
+          <p className="chip energy-chip" style={{ marginTop: '0.75rem' }}>
+            ⚡ {t('אנרגיה היום', 'Energy today')}: {getEnergyBalance()}
+          </p>
+        )}
       </section>
+
+      <UpgradeNudge />
+      <AdSlot placement="home" />
 
       {/* Today's plan */}
       <section className="card rise rise-1">

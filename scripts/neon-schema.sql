@@ -1,4 +1,4 @@
--- PsychoTech Prep — Neon schema (accounts, entitlements, progress sync)
+-- PsychoTech Prep — Neon schema (accounts, entitlements, orgs, energy, progress sync)
 create extension if not exists "pgcrypto";
 
 create table if not exists public.profiles (
@@ -16,10 +16,11 @@ create unique index if not exists profiles_email_lower_idx
 create table if not exists public.entitlements (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
-  plan text not null check (plan in ('free', 'pass')),
+  plan text not null check (plan in ('free', 'pass', 'plus', 'pro', 'org')),
   exam_id text,
   license_key text,
   valid_until timestamptz not null,
+  billing_interval text check (billing_interval is null or billing_interval in ('month', 'year', 'once')),
   provider text not null default 'lemonsqueezy',
   external_event_id text,
   created_at timestamptz not null default now(),
@@ -44,3 +45,49 @@ create table if not exists public.webhook_events (
   created_at timestamptz not null default now(),
   unique (provider, external_event_id)
 );
+
+create table if not exists public.energy_balances (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  balance integer not null default 8,
+  full_sim_trial_used boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.organizations (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  seat_limit integer not null check (seat_limit > 0),
+  valid_until timestamptz not null,
+  invite_code text not null,
+  owner_user_id uuid references public.profiles (id) on delete set null,
+  provider text not null default 'lemonsqueezy',
+  external_event_id text,
+  created_at timestamptz not null default now(),
+  unique (invite_code),
+  unique (provider, external_event_id)
+);
+
+create table if not exists public.org_members (
+  org_id uuid not null references public.organizations (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  role text not null check (role in ('owner', 'member')),
+  joined_at timestamptz not null default now(),
+  primary key (org_id, user_id)
+);
+
+create index if not exists org_members_user_id_idx
+  on public.org_members (user_id);
+
+-- Idempotent upgrades for databases created with the older schema
+do $$
+begin
+  alter table public.entitlements drop constraint if exists entitlements_plan_check;
+  alter table public.entitlements
+    add constraint entitlements_plan_check
+    check (plan in ('free', 'pass', 'plus', 'pro', 'org'));
+exception when others then
+  null;
+end $$;
+
+alter table public.entitlements
+  add column if not exists billing_interval text;

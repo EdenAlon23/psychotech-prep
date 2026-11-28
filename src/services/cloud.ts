@@ -11,7 +11,8 @@ export interface CloudUser {
 
 interface MeResponse {
   user: CloudUser | null;
-  plan?: PlanId;
+  plan?: PlanId | 'pass';
+  adsAllowed?: boolean;
   entitlements?: unknown[];
 }
 
@@ -58,7 +59,12 @@ export async function refreshCloudSession(examId: ExamId = currentExam().id): Pr
     return null;
   }
   cachedUser = data.user;
-  cachedPlan = data.user ? (data.plan ?? 'free') : null;
+  if (!data.user) {
+    cachedPlan = null;
+  } else {
+    const raw = data.plan ?? 'free';
+    cachedPlan = raw === 'pass' ? 'plus' : raw;
+  }
   return data;
 }
 

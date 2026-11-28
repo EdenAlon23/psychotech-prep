@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { randomBytes } from "node:crypto";
 
 import { sql } from "../../server/db";
 import {
@@ -17,6 +18,10 @@ export const config = {
     bodyParser: false,
   },
 };
+
+function inviteCode(): string {
+  return randomBytes(4).toString("hex").toUpperCase();
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
@@ -89,13 +94,78 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
+  if (grant.plan === "energy") {
+    const amount = grant.energy ?? 15;
+    await db`
+      insert into public.energy_balances (user_id, balance, updated_at)
+      values (${user.id}, ${amount}, now())
+      on conflict (user_id) do update
+        set balance = public.energy_balances.balance + ${amount},
+            updated_at = now()
+    `;
+    sendJson(res, 200, { ok: true, energy: amount, userId: user.id });
+    return;
+  }
+
+  if (grant.plan === "org") {
+    const seats = grant.seats ?? 10;
+    const code = inviteCode();
+    const orgs = await db`
+      insert into public.organizations (
+        name, seat_limit, valid_until, invite_code, owner_user_id, provider, external_event_id
+      ) values (
+        ${grant.productName ?? "Organization"},
+        ${seats},
+        ${grant.validUntil},
+        ${code},
+        ${user.id},
+        'lemonsqueezy',
+        ${grant.externalEventId}
+      )
+      on conflict (provider, external_event_id) do nothing
+      returning id, invite_code as "inviteCode"
+    `;
+    const org = orgs[0] as { id: string; inviteCode: string } | undefined;
+    if (org) {
+      await db`
+        insert into public.org_members (org_id, user_id, role)
+        values (${org.id}, ${user.id}, 'owner')
+        on conflict do nothing
+      `;
+      await db`
+        insert into public.entitlements (
+          user_id, plan, exam_id, license_key, valid_until, billing_interval, provider, external_event_id
+        ) values (
+          ${user.id},
+          'org',
+          null,
+          ${grant.licenseKey},
+          ${grant.validUntil},
+          'year',
+          'lemonsqueezy',
+          ${grant.externalEventId}
+        )
+        on conflict (provider, external_event_id) do nothing
+      `;
+    }
+    sendJson(res, 200, {
+      ok: true,
+      granted: true,
+      plan: "org",
+      inviteCode: org?.inviteCode ?? code,
+      userId: user.id,
+    });
+    return;
+  }
+
+  const plan = grant.plan === "pro" ? "pro" : "plus";
   await db`
     insert into public.entitlements (
       user_id, plan, exam_id, license_key, valid_until, provider, external_event_id
     ) values (
       ${user.id},
-      'pass',
-      ${grant.examId ?? null},
+      ${plan},
+      ${plan === "plus" ? (grant.examId ?? null) : null},
       ${grant.licenseKey},
       ${grant.validUntil},
       'lemonsqueezy',
@@ -104,5 +174,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     on conflict (provider, external_event_id) do nothing
   `;
 
-  sendJson(res, 200, { ok: true, granted: true, userId: user.id });
+  sendJson(res, 200, { ok: true, granted: true, plan, userId: user.id });
 }

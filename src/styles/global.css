@@ -415,3 +415,49 @@ input[type=range] { accent-color: var(--gold); width: 100%; }
 .exam-landing .hero-title { font-size: clamp(1.8rem, 6vw, 3rem); }
 a.exam-card { text-decoration: none; }
 .hero-content { position: relative; z-index: 1; }
+
+/* Pricing / ads / energy */
+.pricing-tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.pricing-tabs button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pricing-tabs button.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: transparent;
+}
+.pricing-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.pricing-card-featured {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+  box-shadow: var(--shadow-lift);
+}
+.upgrade-nudge {
+  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 12%, var(--surface)), var(--surface));
+}
+.ad-slot {
+  max-width: 1100px;
+  margin: 0.5rem auto;
+  padding: 0.65rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: center;
+}
+.ad-slot-banner { margin-inline: 1rem; }
+.ad-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+.energy-chip { background: var(--warn-soft); color: var(--warn); }

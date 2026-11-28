@@ -2,8 +2,11 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 import { sql } from "../../server/db";
 import {
+  PLAN_RANK,
   activePlanForExam,
+  normalizePlanId,
   type DbEntitlement,
+  type PlanId,
 } from "../../server/entitlements";
 import {
   methodNotAllowed,
@@ -21,7 +24,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const session = await requireSession(req);
   if (!session) {
-    sendJson(res, 200, { user: null, entitlements: [] });
+    sendJson(res, 200, { user: null, entitlements: [], adsAllowed: false });
     return;
   }
 
@@ -38,7 +41,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   `;
 
   const entitlements = rows as DbEntitlement[];
-  const plan = activePlanForExam(entitlements, examId);
+  let plan = activePlanForExam(entitlements, examId);
+
+  const orgRows = await db`
+    select o.id, o.valid_until as "validUntil"
+    from public.org_members m
+    join public.organizations o on o.id = m.org_id
+    where m.user_id = ${session.sub}
+      and o.valid_until > now()
+    limit 1
+  `;
+  if (orgRows.length > 0 && PLAN_RANK.org > PLAN_RANK[plan]) {
+    plan = "org";
+  }
+
+  const normalized: PlanId = normalizePlanId(plan);
+  const adsAllowed = normalized === "free";
 
   sendJson(res, 200, {
     user: {
@@ -46,7 +64,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       email: session.email,
       displayName: session.displayName,
     },
-    plan,
+    plan: normalized,
+    adsAllowed,
     entitlements,
   });
 }
