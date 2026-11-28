@@ -1,6 +1,7 @@
 import type { QuizPlan } from '../models/attempt';
 import type { Access, FeatureKey, License, Limit, PlanId } from '../models/plan';
 import { EXAMS, type ExamId } from '../data/exams';
+import { getCachedCloudPlan } from './cloud';
 import { currentExam } from './profile';
 
 /**
@@ -73,8 +74,13 @@ export function planFromLicense(license: License | null, now = Date.now(), examI
   return license.plan;
 }
 
-export const currentPlan = (examId: ExamId = currentExam().id): PlanId =>
-  (paywallEnabled() ? planFromLicense(getLicense(), Date.now(), examId) : 'pass');
+export const currentPlan = (examId: ExamId = currentExam().id): PlanId => {
+  if (!paywallEnabled()) return 'pass';
+  // Prefer Neon entitlement when logged in (/api/auth/me scopes by examId).
+  const cloudPlan = getCachedCloudPlan();
+  if (cloudPlan === 'pass' || cloudPlan === 'free') return cloudPlan;
+  return planFromLicense(getLicense(), Date.now(), examId);
+};
 
 /**
  * Pure: which exam a purchased product is for, from the provider's product / variant names

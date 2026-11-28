@@ -4,6 +4,7 @@ import { currentExam } from './services/profile';
 import HomePage from './pages/HomePage';
 import { DEVELOPER } from './components/DeveloperCard';
 import PremiumGate from './components/PremiumGate';
+import { refreshCloudSession } from './services/cloud';
 import { paywallEnabled } from './services/entitlements';
 import { refreshLicense } from './services/license';
 import { applyDocumentLang, useT, type Lang } from './i18n';
@@ -62,6 +63,8 @@ const navFor = (lang: Lang) => NAV.filter((n) => lang === 'he' || !n.heOnly);
 export default function App() {
   // Re-check a stored license once a day so refunded keys stop working.
   useEffect(() => { if (paywallEnabled()) void refreshLicense(); }, []);
+  // Hydrate Neon session + entitlements when the API is available.
+  useEffect(() => { void refreshCloudSession(); }, []);
   const { t, lang } = useT();
   useEffect(() => { applyDocumentLang(lang); }, [lang]);
   return (
