@@ -65,8 +65,10 @@ npm run validate   # בדיקת תקינות לכל המחוללים והמאג�
 
 קודים רלוונטיים: `src/data/pricing.ts`, `src/services/entitlements.ts`, `src/services/energy.ts`, `src/services/launcher.ts`, `src/components/AdSlot.tsx`, `/upgrade`, `api/webhooks/lemonsqueezy.ts`, `api/org/redeem.ts`.
 
-הפעלה: `VITE_PAYWALL=on` ועוד קישורי Lemon Squeezy (`VITE_CHECKOUT_URL_PLUS_MONTHLY`, `_PLUS_YEARLY`, `_PRO_*`, `_ENERGY_*`, `_ORG_10|25|50`, `VITE_CHECKOUT_URL` ל-pass, `VITE_ORG_CONTACT_EMAIL`). מחירים לתצוגה: `VITE_PRICE_*` / `VITE_PASS_PRICE`. אופציונלי: `VITE_ADSENSE_CLIENT` לפרסומות במסלול החינמי.
+הפעלה: `VITE_PAYWALL=on` ועוד קישורי Lemon Squeezy (`VITE_CHECKOUT_URL_PLUS_MONTHLY`, `_YEARLY`, `_PRO_*`, `_ENERGY_*`, `_ORG_10|25|50`, `VITE_CHECKOUT_URL` ל-pass, `VITE_ORG_CONTACT_EMAIL`). מחירים לתצוגה: `VITE_PRICE_*` / `VITE_PASS_PRICE`. אופציונלי: `VITE_ADSENSE_CLIENT` לפרסומות במסלול החינמי.
 
-חשבונות Neon: `/api/auth/me` מחזיר `plan`, `adsAllowed`, `energy`, `org`. ארגון מצטרפים עם קוד הזמנה (`POST /api/org/redeem`) אחרי התחברות. אחרי שינוי סכמה: `npm run db:migrate`.
+**מדריך מלא:** [docs/PAYMENTS.md](docs/PAYMENTS.md) — יצירת מוצרים ב-Lemon, שמות וריאנטים, webhook ל־`/api/webhooks/lemonsqueezy`, וצ׳קליסט עלייה לאוויר. תבנית env: `.env.example`.
+
+חשבונות Neon: `/api/auth/me` מחזיר `plan`, `adsAllowed`, `energy`, `org`. ארגון מצטרפים עם קוד הזמנה (`POST /api/org/redeem`) אחרי התחברות. אחרי שינוי סכמה: `npm run db:migrate`. סטטוס תשלומים מוצג גם ב־Settings.
 
 מגבלה ידועה: חסימה בצד הלקוח ניתנת לעקיפה באתר סטטי — סביר במחיר נמוך; בהמשך אפשר להעביר יצירת שאלות ל-API.

@@ -17,8 +17,10 @@ export const ENERGY_CAP_FREE = 12;
 export type PricingSkuId =
   | 'plus_month'
   | 'plus_year'
+  | 'plus_lifetime'
   | 'pro_month'
   | 'pro_year'
+  | 'pro_lifetime'
   | 'pass_once'
   | 'energy_s'
   | 'energy_m'
@@ -58,8 +60,10 @@ const env = (key: string, fallback: string): string => {
 export const PRICING_SKUS: PricingSku[] = [
   { id: 'plus_month', plan: 'plus', audience: 'individual', billing: 'month', priceIls: '₪39', months: 1, checkoutEnv: 'VITE_CHECKOUT_URL_PLUS_MONTHLY', priceEnv: 'VITE_PRICE_PLUS_MONTHLY' },
   { id: 'plus_year', plan: 'plus', audience: 'individual', billing: 'year', priceIls: '₪149', months: 12, checkoutEnv: 'VITE_CHECKOUT_URL_PLUS_YEARLY', priceEnv: 'VITE_PRICE_PLUS_YEARLY' },
+  { id: 'plus_lifetime', plan: 'plus', audience: 'individual', billing: 'lifetime', priceIls: '₪299', months: 1200, checkoutEnv: 'VITE_CHECKOUT_URL_PLUS_LIFETIME', priceEnv: 'VITE_PRICE_PLUS_LIFETIME' },
   { id: 'pro_month', plan: 'pro', audience: 'individual', billing: 'month', priceIls: '₪59', months: 1, checkoutEnv: 'VITE_CHECKOUT_URL_PRO_MONTHLY', priceEnv: 'VITE_PRICE_PRO_MONTHLY' },
   { id: 'pro_year', plan: 'pro', audience: 'individual', billing: 'year', priceIls: '₪249', months: 12, checkoutEnv: 'VITE_CHECKOUT_URL_PRO_YEARLY', priceEnv: 'VITE_PRICE_PRO_YEARLY' },
+  { id: 'pro_lifetime', plan: 'pro', audience: 'individual', billing: 'lifetime', priceIls: '₪499', months: 1200, checkoutEnv: 'VITE_CHECKOUT_URL_PRO_LIFETIME', priceEnv: 'VITE_PRICE_PRO_LIFETIME' },
   { id: 'pass_once', plan: 'plus', audience: 'individual', billing: 'once', priceIls: '₪99', months: 3, checkoutEnv: 'VITE_CHECKOUT_URL', priceEnv: 'VITE_PASS_PRICE' },
   { id: 'energy_s', plan: 'energy', audience: 'energy', billing: 'once', priceIls: '₪9', energy: 15, checkoutEnv: 'VITE_CHECKOUT_URL_ENERGY_S', priceEnv: 'VITE_PRICE_ENERGY_S' },
   { id: 'energy_m', plan: 'energy', audience: 'energy', billing: 'once', priceIls: '₪19', energy: 40, checkoutEnv: 'VITE_CHECKOUT_URL_ENERGY_M', priceEnv: 'VITE_PRICE_ENERGY_M' },
@@ -86,7 +90,7 @@ export function skuCheckout(
 }
 
 export function orgContactEmail(): string {
-  return env('VITE_ORG_CONTACT_EMAIL', 'hello@psychotech-prep.app');
+  return env('VITE_ORG_CONTACT_EMAIL', 'hello@psychotechprep.com');
 }
 
 /** Monthly-equivalent label for annual SKUs (marketing). */

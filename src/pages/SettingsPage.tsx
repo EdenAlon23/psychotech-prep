@@ -21,6 +21,7 @@ import {
   type ExamTrack,
 } from '../services/examTracks';
 import { currentPlan, getLicense, paywallEnabled } from '../services/entitlements';
+import { paymentsSummary } from '../services/paymentsReady';
 import { getProfile } from '../services/profile';
 import { exportAll, getSettings, importAll, resetAll, saveSettings } from '../services/storage';
 import { useT } from '../i18n';
@@ -41,6 +42,7 @@ export default function SettingsPage() {
   const plan = currentPlan();
   const license = getLicense();
   const available = availableExamsToAdd();
+  const payments = paymentsSummary();
 
   const refreshTracks = () => {
     setTracks(listExamTracks());
@@ -255,6 +257,33 @@ export default function SettingsPage() {
             </div>
           </div>
         )}
+      </section>
+
+      <section className="card settings-section">
+        <h2 className="display">{t('תשלומים', 'Payments')}</h2>
+        <p className="muted small">
+          {t(
+            'Lemon Squeezy + Neon. מדריך מלא ב־docs/PAYMENTS.md. הדביקו קישורי checkout ב־Vercel env.',
+            'Lemon Squeezy + Neon. Full guide in docs/PAYMENTS.md. Paste checkout links into Vercel env.',
+          )}
+        </p>
+        <div className="row">
+          <span className={`chip ${payments.paywallOn ? 'good' : 'warn'}`}>
+            Paywall: {payments.paywallOn ? 'on' : 'off'}
+          </span>
+          <span className={`chip ${payments.configured === payments.total ? 'good' : 'warn'}`}>
+            Checkout: {payments.configured}/{payments.total}
+          </span>
+        </div>
+        {payments.missing.length > 0 && (
+          <p className="small muted mt" style={{ marginBottom: 0 }}>
+            {t('חסרים קישורי רכישה ל־', 'Missing checkout URLs for ')}
+            <code dir="ltr">{payments.missing.slice(0, 6).join(', ')}{payments.missing.length > 6 ? '…' : ''}</code>
+          </p>
+        )}
+        <div className="row mt">
+          <Link className="btn btn-sm btn-gold" to="/upgrade">{t('לעמוד המסלולים', 'Pricing page')}</Link>
+        </div>
       </section>
 
       <section className="card settings-section">
