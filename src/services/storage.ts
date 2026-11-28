@@ -14,6 +14,9 @@ const KEYS = {
   interview: 'pp.interview.v1',
   personality: 'pp.personality.v1',
   vocab: 'pp.vocab.v1',
+  /** Multi-exam prep tracks (also written by examTracks.ts). */
+  examTracks: 'pp.examTracks.v1',
+  profile: 'pp.profile.v1',
 } as const;
 
 const MAX_ATTEMPTS_WITH_SNAPSHOT = 30;

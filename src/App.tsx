@@ -1,9 +1,12 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { HashRouter, NavLink, Route, Routes, Link, useLocation } from 'react-router-dom';
-import { currentExam } from './services/profile';
 import HomePage from './pages/HomePage';
+import AccountMenu from './components/AccountMenu';
 import { DEVELOPER } from './components/DeveloperCard';
+import AdSlot from './components/AdSlot';
+import ExamSwitcher from './components/ExamSwitcher';
 import PremiumGate from './components/PremiumGate';
+import { Atmosphere } from './components/VisualMotif';
 import { refreshCloudSession } from './services/cloud';
 import { paywallEnabled } from './services/entitlements';
 import { refreshLicense } from './services/license';
@@ -23,6 +26,7 @@ const VocabPage = lazy(() => import('./pages/VocabPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const UpgradePage = lazy(() => import('./pages/UpgradePage'));
 const StartPage = lazy(() => import('./pages/StartPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
 const ExamPage = lazy(() => import('./pages/ExamPage'));
 const ExamsIndexPage = lazy(() => import('./pages/ExamPage').then((m) => ({ default: m.ExamsIndexPage })));
 
@@ -31,13 +35,6 @@ function PageTransition({ children }: { children: ReactNode }) {
   const loc = useLocation();
   useEffect(() => { window.scrollTo({ top: 0 }); }, [loc.pathname]);
   return <div key={loc.pathname} className="page-enter">{children}</div>;
-}
-
-function ExamChip() {
-  const [exam, setExam] = useState(currentExam());
-  const { t } = useT();
-  useEffect(() => { const f = () => setExam(currentExam()); window.addEventListener('pp:profile', f); return () => window.removeEventListener('pp:profile', f); }, []);
-  return <Link to="/start" className="exam-chip" title={t('החלפת מבחן', 'Switch exam')}>{exam.icon} {exam.nameShort} <span aria-hidden>▾</span></Link>;
 }
 
 /** `he` = Hebrew-only pages (vocabulary, interview with an assessor, personality, the Israeli test guide). */
@@ -52,6 +49,7 @@ const NAV: { to: string; he: string; en: string; end?: boolean; heOnly?: boolean
   { to: '/personality', he: 'אישיות', en: '', heOnly: true },
   { to: '/guide', he: 'מדריך', en: '', heOnly: true },
   { to: '/exams', he: 'מבחנים', en: 'Exams' },
+  { to: '/account', he: 'חשבון', en: 'Account' },
 ];
 
 const navFor = (lang: Lang) => NAV.filter((n) => lang === 'he' || !n.heOnly);
@@ -69,16 +67,19 @@ export default function App() {
   useEffect(() => { applyDocumentLang(lang); }, [lang]);
   return (
     <HashRouter>
+      <Atmosphere>
       <header className="app-header">
         <div className="header-inner">
           <Link to="/" className="brand"><span className="brand-badge">✦</span> <span className="brand-name">PsychoTech<b>Prep</b></span></Link>
-          <ExamChip />
+          <ExamSwitcher />
           <nav className="nav" aria-label={t('ניווט ראשי', 'Main navigation')}>
             {navFor(lang).map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{t(n.he, n.en)}</NavLink>)}
-            <NavLink to="/settings" aria-label={t('הגדרות', 'Settings')}>⚙️</NavLink>
+            <NavLink to="/upgrade" className="nav-plans">{t('מסלולים', 'Plans')}</NavLink>
+            <AccountMenu />
           </nav>
         </div>
       </header>
+      <AdSlot placement="banner" />
       <main className="container">
         <Suspense fallback={<div className="empty"><span className="spinner" aria-label={t('טוען', 'Loading')} /></div>}>
           <PageTransition>
@@ -96,6 +97,7 @@ export default function App() {
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/vocab" element={<VocabPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route path="/upgrade" element={<UpgradePage />} />
             <Route path="/exams" element={<ExamsIndexPage />} />
             <Route path="/exams/:id" element={<ExamPage />} />
@@ -107,9 +109,11 @@ export default function App() {
       <footer className="footer">
         {t('נוצר על ידי', 'Created by')} <a href={DEVELOPER.linkedin} target="_blank" rel="noopener noreferrer">{t(DEVELOPER.name, DEVELOPER.nameEn)}</a>
         {' · '}<Link to="/exams">{t('כל המבחנים', 'All exams')}</Link>
+        {' · '}<Link to="/upgrade">{t('מסלולים', 'Plans')}</Link>
         <br />
-        {t('כל השאלות מקוריות ונכתבו/נוצרו לצורכי תרגול. הנתונים נשמרים מקומית בדפדפן בלבד.', 'All questions are original and written or generated for practice. Your data stays in this browser only.')}
+        {t('כל השאלות מקוריות ונכתבו/נוצרו לצורכי תרגול. עם חשבון — הנתונים מסונכרנים לענן; בלי חשבון הם נשמרים בדפדפן.', 'All questions are original and written or generated for practice. With an account, progress syncs to the cloud; otherwise it stays in this browser.')}
       </footer>
+      </Atmosphere>
     </HashRouter>
   );
 }

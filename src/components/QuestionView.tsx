@@ -13,6 +13,12 @@ interface Props {
   reveal: boolean;
 }
 
+const DIFF_LABEL: Record<1 | 2 | 3, [string, string]> = {
+  1: ['קל', 'Easy'],
+  2: ['בינוני', 'Medium'],
+  3: ['קשה', 'Hard'],
+};
+
 /** Presentational only – no state, no timers. Reused by quiz, review and mistakes screens. */
 export function QuestionView({ question: q, selected, onSelect, reveal }: Props) {
   const { t } = useT();
@@ -20,8 +26,15 @@ export function QuestionView({ question: q, selected, onSelect, reveal }: Props)
   // Letters follow the question's own language: an English item is labelled A–E even on the Hebrew UI.
   const LETTERS = q.dir === 'ltr' ? LETTERS_EN : LETTERS_HE;
   const hebrewBlock = q.codeBlock && /[֐-׿]/.test(q.codeBlock) && q.section === 'attention' && q.subtype === 'ספירת תווים';
+  const diff = DIFF_LABEL[q.difficulty];
   return (
     <div dir={q.dir} lang={q.dir === 'ltr' ? 'en' : undefined}>
+      <div className="row" style={{ marginBottom: '0.5rem', gap: '0.4rem', flexWrap: 'wrap' }}>
+        <span className={`chip difficulty d${q.difficulty}`} title={t('רמת קושי', 'Difficulty')}>
+          {t('קושי', 'Difficulty')}: {t(diff[0], diff[1])} · {q.difficulty}/3
+        </span>
+        <span className="chip muted">{q.subtype}</span>
+      </div>
       {q.passage && <div className="passage">{q.passage}</div>}
       <div className="question-prompt">{q.prompt}</div>
       {q.codeBlock && <div className={`code-block${hebrewBlock ? ' hebrew' : ''}`}>{q.codeBlock}</div>}

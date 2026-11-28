@@ -3,54 +3,32 @@ import { currentExam, examSections, getProfile, sectionAbility, targetDifficulty
 import { sectionText, tr } from '../i18n';
 import type { Attempt, QuizBlock, QuizPlan } from '../models/attempt';
 import type { Question, SectionId } from '../models/question';
-import { analogyQuestions } from '../data/analogies';
-import { hebrewQuestions } from '../data/hebrew';
-import { vocabQuestions } from '../data/vocabulary';
-import { logicQuestions } from '../data/logic';
 import { SECTION_BY_ID, SIMULATIONS } from '../data/sections';
-import { generateAttention } from '../generators/attention';
-import { generateFigure } from '../generators/figures';
-import { generateInstructions } from '../generators/instructions';
-import { generateMath } from '../generators/math';
-import { generateDataSufficiency } from '../generators/dataSufficiency';
-import { generateQuantEn } from '../generators/quantEn';
-import { englishQuestions } from '../data/english';
-import { generateNumberSeries } from '../generators/numberSeries';
 import { createRng, randomSeed, shuffle, type Rng } from '../utils/random';
 import { subtypeStats } from './analytics';
+import {
+  BANK_QUESTIONS,
+  GENERATORS,
+  bankQuestionsFor,
+  isGeneratedSection,
+} from './questionBank';
 
-/**
- * Strategy per section: procedural generators (infinite, always-correct keys)
+/** Strategy per section: procedural generators (infinite, always-correct keys)
  * or curated banks (language content can't be generated reliably).
- * Adding a section = adding one entry here (Open/Closed).
+ * Adding a section = adding one entry in questionBank.ts (Open/Closed).
  */
 type Generator = (rng: Rng, id: string) => Question;
 
-const GENERATORS: Partial<Record<SectionId, Generator>> = {
-  instructions: generateInstructions,
-  numberSeries: generateNumberSeries,
-  math: generateMath,
-  figures: generateFigure,
-  attention: generateAttention,
-  quantEn: generateQuantEn,
-  dataSufficiency: generateDataSufficiency,
-};
+const GENERATOR_MAP: Partial<Record<SectionId, Generator>> = GENERATORS;
+const BANKS: Partial<Record<SectionId, Question[]>> = BANK_QUESTIONS;
 
-const BANKS: Partial<Record<SectionId, Question[]>> = {
-  analogies: analogyQuestions,
-  logic: logicQuestions,
-  // Glossary-derived questions join the Hebrew bank, so they show up in practice, focus and simulations.
-  hebrew: [...hebrewQuestions, ...vocabQuestions],
-  english: englishQuestions,
-};
-
-export const isGenerated = (section: SectionId): boolean => section in GENERATORS;
+export const isGenerated = (section: SectionId): boolean => isGeneratedSection(section);
 
 /** Subtypes available per section (for practice filters). Generated ones are sampled once. */
 export function subtypesOf(section: SectionId): string[] {
   const bank = BANKS[section];
   if (bank) return [...new Set(bank.map((q) => q.subtype))];
-  const gen = GENERATORS[section]!;
+  const gen = GENERATOR_MAP[section]!;
   const rng = createRng(12345);
   const set = new Set<string>();
   for (let i = 0; i < 300; i++) set.add(gen(rng, 'probe').subtype);
@@ -71,7 +49,7 @@ interface BuildOptions {
 export function buildQuestions(section: SectionId, count: number, opts: BuildOptions = {}): Question[] {
   const rng = createRng(opts.seed ?? randomSeed());
   const filterOk = (q: Question) => !opts.subtypes?.length || opts.subtypes.includes(q.subtype);
-  const gen = GENERATORS[section];
+  const gen = GENERATOR_MAP[section];
   if (gen) {
     const out: Question[] = [];
     const runId = Math.floor(rng() * 1e9).toString(36);
@@ -83,9 +61,17 @@ export function buildQuestions(section: SectionId, count: number, opts: BuildOpt
     }
     return out;
   }
-  const all = (BANKS[section] ?? []).filter(filterOk);
-  // Adaptive: order the bank by distance from the target difficulty, keeping randomness inside each band.
-  const bank = opts.difficulty ? shuffle(rng, all).sort((a, b) => Math.abs(a.difficulty - opts.difficulty!) - Math.abs(b.difficulty - opts.difficulty!)) : all;
+  const all = bankQuestionsFor(section).filter(filterOk);
+  let bank = all;
+  if (opts.difficulty) {
+    const target = opts.difficulty;
+    const exact = all.filter((q) => q.difficulty === target);
+    const near = all.filter((q) => Math.abs(q.difficulty - target) === 1);
+    const rest = all.filter((q) => Math.abs(q.difficulty - target) > 1);
+    bank = [...shuffle(rng, exact), ...shuffle(rng, near), ...shuffle(rng, rest)];
+  } else {
+    bank = shuffle(rng, all);
+  }
   const seen = opts.seenIds ?? new Set<string>();
   // Unseen first (shuffled), then seen (shuffled) – maximises exposure to new items.
   const ordered = opts.difficulty

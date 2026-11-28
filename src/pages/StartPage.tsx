@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { HeroMotif } from '../components/VisualMotif';
 import { EXAMS, isExamId, type ExamId } from '../data/exams';
-import { examById, getProfile, saveProfile, type Profile } from '../services/profile';
+import { activateExamTrack, addExamTrack, updateExamTrack } from '../services/examTracks';
+import { examById, getProfile } from '../services/profile';
 
 const PROVIDERS = ['לא ידוע', 'אדם מילוא', 'מכון הדס', 'ענבל', 'המכון לניהול', 'נובה', 'מכון מלם', 'גיוון', 'אחר'];
 const LEVELS: { v: 1 | 2 | 3; t: string; d: string; tEn: string; dEn: string }[] = [
@@ -10,11 +12,10 @@ const LEVELS: { v: 1 | 2 | 3; t: string; d: string; tEn: string; dEn: string }[]
   { v: 3, t: 'מתקדם/ת', d: 'רוצה ללטש ולשפר ציון', tEn: 'Advanced', dEn: 'I want to polish my score' },
 ];
 
-/** 3-step onboarding: exam → goal & date → time & level. Everything after this adapts to the answers. */
+/** 3-step onboarding: exam → goal & date → time & level. */
 export default function StartPage() {
   const nav = useNavigate();
   const prev = getProfile();
-  // `/start?exam=sat` (from an exam landing page) preselects the exam and skips step 1.
   const [params] = useSearchParams();
   const fromLink = params.get('exam');
   const [step, setStep] = useState(isExamId(fromLink) ? 1 : 0);
@@ -30,20 +31,48 @@ export default function StartPage() {
   const t = (he: string, eng: string) => (en ? eng : he);
 
   const finish = () => {
-    const t = Number(target);
-    const p: Profile = {
-      examId, testDate, minutesPerDay: minutes, level,
-      target: target && Number.isFinite(t) ? Math.min(exam.score.max, Math.max(exam.score.min, t)) : null,
+    const tNum = Number(target);
+    const resolvedTarget =
+      target && Number.isFinite(tNum) ? Math.min(exam.score.max, Math.max(exam.score.min, tNum)) : null;
+    addExamTrack(examId, {
+      testDate,
+      target: resolvedTarget,
+      minutesPerDay: minutes,
+      level,
       employer: exam.asksEmployer ? employer.trim().slice(0, 80) || undefined : undefined,
       provider: exam.asksEmployer && provider !== 'לא ידוע' ? provider : undefined,
-      createdAt: prev?.createdAt ?? Date.now(),
-    };
-    saveProfile(p);
+    });
+    updateExamTrack(examId, {
+      testDate,
+      target: resolvedTarget,
+      minutesPerDay: minutes,
+      level,
+      employer: exam.asksEmployer ? employer.trim().slice(0, 80) || undefined : undefined,
+      provider: exam.asksEmployer && provider !== 'לא ידוע' ? provider : undefined,
+    });
+    activateExamTrack(examId);
     nav('/');
   };
 
   return (
     <div className="onboard" dir={step > 0 && en ? 'ltr' : undefined} lang={step > 0 && en ? 'en' : undefined}>
+      {step === 0 && (
+        <section className="start-welcome rise" aria-label="PsychoTech Prep">
+          <div>
+            <p className="hero-eyebrow">✦ PsychoTech Prep</p>
+            <h1 className="brand-mark">הסטנדרט <b>הזהב</b><br />להכנה למבחן</h1>
+            <p>סימולציות בתנאי אמת, תרגול אדפטיבי ותוכנית יומית — כדי שתגיעו מוכנים, רגועים ובטוחים בעצמכם.</p>
+            <ul className="proof-strip">
+              <li>6 סוגי מבחנים</li>
+              <li>סימולציות עם טיימר</li>
+              <li>תוכנית אישית</li>
+              <li>התחלה חינם</li>
+            </ul>
+          </div>
+          <HeroMotif variant="orbit" />
+        </section>
+      )}
+
       <div className="steps" aria-hidden>
         {[0, 1, 2].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}
       </div>
@@ -55,7 +84,7 @@ export default function StartPage() {
           <p className="muted">המערכת תתאים את הנושאים, הסימולציות, תוכנית הלימוד והערכת הציון למבחן שתבחרו. <span lang="en" dir="ltr">SAT / GMAT get an English interface.</span></p>
           <div className="exam-grid stagger">
             {EXAMS.map((e) => (
-              <button key={e.id} className={`exam-card ${examId === e.id ? 'selected' : ''}`} onClick={() => { setExamId(e.id); setTarget(''); }} aria-pressed={examId === e.id}>
+              <button key={e.id} className={`exam-card lift ${examId === e.id ? 'selected' : ''}`} onClick={() => { setExamId(e.id); setTarget(''); }} aria-pressed={examId === e.id}>
                 <span className="exam-icon">{e.icon}</span>
                 <span className="exam-name">{e.nameShort}</span>
                 <span className="exam-org">{e.org}</span>
@@ -63,7 +92,7 @@ export default function StartPage() {
               </button>
             ))}
           </div>
-          <div className="row mt"><button className="btn btn-lg" onClick={() => setStep(1)}>{t('המשך ←', 'Continue →')}</button></div>
+          <div className="row mt"><button className="btn btn-lg btn-gold" onClick={() => setStep(1)}>{t('בואו נתחיל ←', "Let's begin →")}</button></div>
         </section>
       )}
 
@@ -99,7 +128,7 @@ export default function StartPage() {
           </details>
           <div className="row mt">
             <button className="btn btn-ghost" onClick={() => setStep(0)}>{t('→ חזרה', '← Back')}</button>
-            <button className="btn btn-lg" onClick={() => setStep(2)}>{t('המשך ←', 'Continue →')}</button>
+            <button className="btn btn-lg btn-gold" onClick={() => setStep(2)}>{t('המשך ←', 'Continue →')}</button>
           </div>
         </section>
       )}
@@ -114,7 +143,7 @@ export default function StartPage() {
             </label>
             <div className="level-grid stagger">
               {LEVELS.map((l) => (
-                <button key={l.v} className={`level-card ${level === l.v ? 'selected' : ''}`} onClick={() => setLevel(l.v)} aria-pressed={level === l.v}>
+                <button key={l.v} className={`level-card lift ${level === l.v ? 'selected' : ''}`} onClick={() => setLevel(l.v)} aria-pressed={level === l.v}>
                   <b>{t(l.t, l.tEn)}</b><span className="small muted">{t(l.d, l.dEn)}</span>
                 </button>
               ))}
