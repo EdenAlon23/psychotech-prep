@@ -9,17 +9,25 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "validate": "tsx scripts/validate.ts",
-    "test": "tsx scripts/entitlements.test.ts && tsx scripts/content.test.ts && tsx scripts/adaptive.test.ts && tsx scripts/session.test.ts"
+    "db:migrate": "node scripts/migrate-neon.mjs",
+    "test": "tsx scripts/entitlements.test.ts && tsx scripts/server-entitlements.test.ts && tsx scripts/content.test.ts && tsx scripts/adaptive.test.ts && tsx scripts/session.test.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.2.18",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vercel/node": "^34.0.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.90.0",
     "tsx": "^4.23.15",

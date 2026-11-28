@@ -1,0 +1,139 @@
+import type { ExamId } from '../data/exams';
+import type { PlanId } from '../models/plan';
+import { currentExam } from './profile';
+import { exportAll, importAll } from './storage';
+
+export interface CloudUser {
+  id: string;
+  email: string;
+  displayName: string | null;
+}
+
+interface MeResponse {
+  user: CloudUser | null;
+  plan?: PlanId;
+  entitlements?: unknown[];
+}
+
+const API = {
+  me: (examId?: ExamId) =>
+    `/api/auth/me${examId ? `?examId=${encodeURIComponent(examId)}` : ''}`,
+  login: '/api/auth/login',
+  register: '/api/auth/register',
+  logout: '/api/auth/logout',
+  progress: '/api/progress',
+};
+
+let cachedPlan: PlanId | null = null;
+let cachedUser: CloudUser | null = null;
+
+export function getCachedCloudPlan(): PlanId | null {
+  return cachedPlan;
+}
+
+export function getCachedCloudUser(): CloudUser | null {
+  return cachedUser;
+}
+
+async function json<T>(input: RequestInfo, init?: RequestInit): Promise<T | null> {
+  try {
+    const res = await fetch(input, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      ...init,
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** Refresh session + server entitlement plan for the current exam. */
+export async function refreshCloudSession(examId: ExamId = currentExam().id): Promise<MeResponse | null> {
+  const data = await json<MeResponse>(API.me(examId));
+  if (!data) {
+    cachedUser = null;
+    cachedPlan = null;
+    return null;
+  }
+  cachedUser = data.user;
+  cachedPlan = data.user ? (data.plan ?? 'free') : null;
+  return data;
+}
+
+export async function cloudLogin(email: string, password: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const res = await fetch(API.login, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) return { ok: false, error: data.error ?? 'ההתחברות נכשלה' };
+    await refreshCloudSession();
+    await pullProgress();
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'אין חיבור לשרת' };
+  }
+}
+
+export async function cloudRegister(
+  email: string,
+  password: string,
+  displayName: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const res = await fetch(API.register, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, displayName }),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) return { ok: false, error: data.error ?? 'ההרשמה נכשלה' };
+    await refreshCloudSession();
+    await pushProgress();
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'אין חיבור לשרת' };
+  }
+}
+
+export async function cloudLogout(): Promise<void> {
+  await json(API.logout, { method: 'POST' });
+  cachedUser = null;
+  cachedPlan = null;
+}
+
+/** Upload localStorage backup blob to Neon (source of truth when logged in). */
+export async function pushProgress(): Promise<boolean> {
+  if (!cachedUser) return false;
+  try {
+    const payload = JSON.parse(exportAll()) as Record<string, unknown>;
+    const res = await fetch(API.progress, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payload }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Merge cloud progress into localStorage when present. */
+export async function pullProgress(): Promise<boolean> {
+  if (!cachedUser) return false;
+  try {
+    const data = await json<{ payload: { app?: string; data?: Record<string, unknown> } }>(API.progress);
+    if (!data?.payload?.app) return false;
+    importAll(JSON.stringify(data.payload));
+    return true;
+  } catch {
+    return false;
+  }
+}
