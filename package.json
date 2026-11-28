@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "validate": "tsx scripts/validate.ts",
     "db:migrate": "node scripts/migrate-neon.mjs",
-    "test": "tsx scripts/entitlements.test.ts && tsx scripts/server-entitlements.test.ts && tsx scripts/energy.test.ts && tsx scripts/content.test.ts && tsx scripts/adaptive.test.ts && tsx scripts/session.test.ts"
+    "test": "tsx scripts/entitlements.test.ts && tsx scripts/server-entitlements.test.ts && tsx scripts/energy.test.ts && tsx scripts/content.test.ts && tsx scripts/adaptive.test.ts && tsx scripts/session.test.ts && tsx scripts/bankCapacity.test.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

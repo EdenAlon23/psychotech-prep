@@ -65,13 +65,18 @@ export function parseLemonWebhook(rawBody: string): ParsedLemonGrant | null {
   const attrs = body.data?.attributes ?? {};
   const email = (attrs.user_email ?? attrs.email ?? null)?.toLowerCase() ?? null;
   const created = Date.parse(attrs.created_at ?? "") || Date.now();
+  const productName = attrs.product_name;
+  const variantName = attrs.variant_name;
+  const lifetime = /\blifetime\b|\bpermanent\b|לכל החיים|קבוע/.test(
+    `${productName ?? ""} ${variantName ?? ""}`.toLowerCase(),
+  );
   const validUntil =
     attrs.expires_at ??
     attrs.renews_at ??
-    new Date(created + PASS_DAYS * 86_400_000).toISOString();
+    (lifetime
+      ? new Date(created + 100 * 365 * 86_400_000).toISOString()
+      : new Date(created + PASS_DAYS * 86_400_000).toISOString());
 
-  const productName = attrs.product_name;
-  const variantName = attrs.variant_name;
   const parsed = planFromProductName(productName, variantName);
 
   return {

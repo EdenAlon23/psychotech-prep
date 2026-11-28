@@ -100,7 +100,34 @@ function codeTable(rng: Rng, id: string): Question {
   };
 }
 
-const generators = [identicalPairs, countSymbol, findDifferent, codeTable];
+/** Two-step decode: symbol row then digit lookup – high load under time pressure. */
+function chainedCode(rng: Rng, id: string): Question {
+  const symbols = shuffle(rng, ['★', '●', '▲', '■', '◆', '♥']).slice(0, 4);
+  const digits = shuffle(rng, [2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
+  const table = symbols.map((s, i) => `${s}=${digits[i]}`).join('  ');
+  const steps = Array.from({ length: 3 }, () => randInt(rng, 0, 3));
+  const answer = steps.map((i) => digits[i]).join('');
+  const wrong = new Set<string>();
+  while (wrong.size < 3) {
+    const w = answer
+      .split('')
+      .map((d, idx) => (idx === randInt(rng, 0, 2) ? String((Number(d) + 1) % 10) : d))
+      .join('');
+    if (w !== answer) wrong.add(w);
+  }
+  const opts = shuffle(rng, [answer, ...wrong]);
+  const seqLine = steps.map((i) => symbols[i]).join(' → ');
+  return {
+    id, section: 'attention', subtype: 'טבלת קוד', difficulty: 3,
+    prompt: 'עקבו אחרי שני השלבים: קודמו את הסמלים, ואז תרגמו לפי הטבלה. מה התוצאה?',
+    codeBlock: `${table}\nשלב 1 (סמלים): ${seqLine}\nשלב 2 (ספרות): ?`,
+    choices: opts.map((o) => ({ text: o })),
+    answerIndex: opts.indexOf(answer),
+    explanation: `${steps.map((i) => `${symbols[i]}=${digits[i]}`).join(', ')} ⇐ ${answer}.`,
+  };
+}
+
+const generators = [identicalPairs, countSymbol, findDifferent, codeTable, chainedCode];
 
 export function generateAttention(rng: Rng, id: string): Question {
   return pick(rng, generators)(rng, id);

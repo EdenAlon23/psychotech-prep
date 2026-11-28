@@ -136,6 +136,9 @@ p { margin: 0 0 0.75rem; }
 .chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 .chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .chip.primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.chip.difficulty.d1 { background: color-mix(in oklab, var(--good) 18%, transparent); color: var(--good); }
+.chip.difficulty.d2 { background: color-mix(in oklab, var(--warn, #d4a017) 18%, transparent); color: var(--warn, #b8860b); }
+.chip.difficulty.d3 { background: color-mix(in oklab, var(--bad) 18%, transparent); color: var(--bad); }
 button.chip { cursor: pointer; font-family: inherit; }
 button.chip.selected { background: var(--primary); color: #fff; }
 

@@ -12,7 +12,8 @@ export type PlanId = 'free' | 'plus' | 'pro' | 'org';
 /** Legacy one-exam pass keys still use this in storage; treated as plus. */
 export type LegacyPlanId = PlanId | 'pass';
 
-export type BillingInterval = 'month' | 'year' | 'once';
+/** once = temporary exam pass; lifetime = permanent one-time purchase. */
+export type BillingInterval = 'month' | 'year' | 'once' | 'lifetime';
 
 /** Every paywall / energy point in the app, in one list. */
 export type FeatureKey =

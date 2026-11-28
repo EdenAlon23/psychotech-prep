@@ -118,7 +118,24 @@ function doubleConditionRule(rng: Rng, id: string): Question {
   };
 }
 
-const rules = [numbersRule, wordsLetterRule, (r: Rng, id: string) => wordsLengthRule(r, id), positionRule, doubleConditionRule];
+function smallestNumberRule(rng: Rng, id: string): Question {
+  const nums = sample(rng, Array.from({ length: 20 }, (_, i) => i + 5), 4);
+  const min = Math.min(...nums);
+  const evenCount = nums.filter((n) => n % 2 === 0).length;
+  const pickEven = evenCount === 1;
+  const answer = pickEven ? nums.find((n) => n % 2 === 0)! : min;
+  return {
+    id, section: 'instructions', subtype: 'תנאי על מספרים', difficulty: 1,
+    prompt: `לפניך המספרים: ${nums.join(' , ')}.\nאם יש בדיוק מספר זוגי אחד ברשימה – סמן אותו. אחרת – סמן את המספר הקטן ביותר.`,
+    choices: nums.map((n) => ({ text: String(n) })),
+    answerIndex: nums.indexOf(answer),
+    explanation: pickEven
+      ? `יש מספר זוגי יחיד (${answer}) ⇐ מסמנים אותו.`
+      : `אין מספר זוגי יחיד ⇐ מסמנים את הקטן ביותר: ${min}.`,
+  };
+}
+
+const rules = [smallestNumberRule, numbersRule, wordsLetterRule, (r: Rng, id: string) => wordsLengthRule(r, id), positionRule, doubleConditionRule];
 
 export function generateInstructions(rng: Rng, id: string): Question {
   return pick(rng, rules)(rng, id);

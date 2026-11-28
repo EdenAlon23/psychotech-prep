@@ -91,3 +91,29 @@ end $$;
 
 alter table public.entitlements
   add column if not exists billing_interval text;
+
+-- Lifetime / permanent purchases use a far-future valid_until; billing_interval = 'lifetime'.
+do $$
+begin
+  alter table public.entitlements drop constraint if exists entitlements_billing_interval_check;
+  alter table public.entitlements
+    add constraint entitlements_billing_interval_check
+    check (billing_interval is null or billing_interval in ('month', 'year', 'once', 'lifetime'));
+exception when others then
+  null;
+end $$;
+
+-- Per-user analytics snapshot (denormalized from progress for fast dashboards).
+create table if not exists public.user_analytics (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  exam_id text,
+  total_answers integer not null default 0,
+  correct_answers integer not null default 0,
+  simulations integer not null default 0,
+  estimated_score numeric,
+  weak_sections jsonb not null default '[]'::jsonb,
+  difficulty_breakdown jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists user_analytics_exam_id_idx on public.user_analytics (exam_id);

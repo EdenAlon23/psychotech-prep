@@ -68,6 +68,18 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
+      <div className="card">
+        <h2>{t('דיוק לפי רמת קושי', 'Accuracy by difficulty')}</h2>
+        <p className="small muted">{t('כל שאלה מסומנת בקלות / בינוני / קשה בזמן התרגול והסימולציה.', 'Every question shows Easy / Medium / Hard while you practice or simulate.')}</p>
+        <BarList rows={([1, 2, 3] as const).map((d) => {
+          const answers = attempts.flatMap((a) => a.answers).filter((x) => x.difficulty === d);
+          const correct = answers.filter((x) => x.correct).length;
+          const acc = answers.length ? correct / answers.length : 0;
+          const label = d === 1 ? t('קל', 'Easy') : d === 2 ? t('בינוני', 'Medium') : t('קשה', 'Hard');
+          return { label: `${label} (${d}/3)`, value: acc, hint: `${correct}/${answers.length}` };
+        })} />
+      </div>
+
       <div className="grid grid-2">
         <div className="card">
           <h2>{t('דיוק לפי פרק', 'Accuracy by section')}</h2>

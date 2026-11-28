@@ -26,6 +26,7 @@ const VocabPage = lazy(() => import('./pages/VocabPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const UpgradePage = lazy(() => import('./pages/UpgradePage'));
 const StartPage = lazy(() => import('./pages/StartPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
 const ExamPage = lazy(() => import('./pages/ExamPage'));
 const ExamsIndexPage = lazy(() => import('./pages/ExamPage').then((m) => ({ default: m.ExamsIndexPage })));
 
@@ -48,6 +49,7 @@ const NAV: { to: string; he: string; en: string; end?: boolean; heOnly?: boolean
   { to: '/personality', he: 'אישיות', en: '', heOnly: true },
   { to: '/guide', he: 'מדריך', en: '', heOnly: true },
   { to: '/exams', he: 'מבחנים', en: 'Exams' },
+  { to: '/account', he: 'חשבון', en: 'Account' },
 ];
 
 const navFor = (lang: Lang) => NAV.filter((n) => lang === 'he' || !n.heOnly);
@@ -95,6 +97,7 @@ export default function App() {
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/vocab" element={<VocabPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route path="/upgrade" element={<UpgradePage />} />
             <Route path="/exams" element={<ExamsIndexPage />} />
             <Route path="/exams/:id" element={<ExamPage />} />
@@ -108,7 +111,7 @@ export default function App() {
         {' · '}<Link to="/exams">{t('כל המבחנים', 'All exams')}</Link>
         {' · '}<Link to="/upgrade">{t('מסלולים', 'Plans')}</Link>
         <br />
-        {t('כל השאלות מקוריות ונכתבו/נוצרו לצורכי תרגול. הנתונים נשמרים מקומית בדפדפן בלבד.', 'All questions are original and written or generated for practice. Your data stays in this browser only.')}
+        {t('כל השאלות מקוריות ונכתבו/נוצרו לצורכי תרגול. עם חשבון — הנתונים מסונכרנים לענן; בלי חשבון הם נשמרים בדפדפן.', 'All questions are original and written or generated for practice. With an account, progress syncs to the cloud; otherwise it stays in this browser.')}
       </footer>
       </Atmosphere>
     </HashRouter>

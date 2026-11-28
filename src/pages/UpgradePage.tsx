@@ -72,7 +72,7 @@ export default function UpgradePage() {
   const [orgCode, setOrgCode] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [interval, setIntervalBilling] = useState<'month' | 'year'>('year');
+  const [interval, setIntervalBilling] = useState<'month' | 'year' | 'lifetime'>('year');
   const tabParam = params.get('tab');
   const [tab, setTab] = useState<Tab>(
     tabParam === 'energy' || tabParam === 'org' ? tabParam : 'individual',
@@ -87,9 +87,13 @@ export default function UpgradePage() {
 
   const plusMonth = PRICING_SKUS.find((s) => s.id === 'plus_month')!;
   const plusYear = PRICING_SKUS.find((s) => s.id === 'plus_year')!;
+  const plusLife = PRICING_SKUS.find((s) => s.id === 'plus_lifetime')!;
   const proMonth = PRICING_SKUS.find((s) => s.id === 'pro_month')!;
   const proYear = PRICING_SKUS.find((s) => s.id === 'pro_year')!;
+  const proLife = PRICING_SKUS.find((s) => s.id === 'pro_lifetime')!;
   const passOnce = PRICING_SKUS.find((s) => s.id === 'pass_once')!;
+  const plusSku = interval === 'lifetime' ? plusLife : interval === 'year' ? plusYear : plusMonth;
+  const proSku = interval === 'lifetime' ? proLife : interval === 'year' ? proYear : proMonth;
   const energySkus = useMemo(() => PRICING_SKUS.filter((s) => s.audience === 'energy'), []);
   const orgSkus = useMemo(() => PRICING_SKUS.filter((s) => s.audience === 'org'), []);
   const plusSave = annualSavingsPercent(plusMonth, plusYear);
@@ -240,12 +244,15 @@ export default function UpgradePage() {
 
       {tab === 'individual' && (
         <section className="stack">
-          <div className="row" style={{ gap: '0.5rem' }}>
+          <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <button type="button" className={`chip${interval === 'month' ? ' selected' : ''}`} onClick={() => setIntervalBilling('month')}>
               {t('חודשי', 'Monthly')}
             </button>
             <button type="button" className={`chip${interval === 'year' ? ' selected' : ''}`} onClick={() => setIntervalBilling('year')}>
               {t('שנתי (חסכון)', 'Yearly (save)')}
+            </button>
+            <button type="button" className={`chip${interval === 'lifetime' ? ' selected' : ''}`} onClick={() => setIntervalBilling('lifetime')}>
+              {t('קבוע / לכל החיים', 'Permanent / lifetime')}
             </button>
           </div>
 
@@ -269,15 +276,15 @@ export default function UpgradePage() {
                   <span className="chip good">-{plusSave}%</span>
                 )}
               </div>
-              <p className="price-xl">{skuPrice(interval === 'year' ? plusYear : plusMonth)}</p>
+              <p className="price-xl">{skuPrice(plusSku)}</p>
               <ul className="tips">
                 <li>{t('בלי פרסומות, בלי מגבלת אנרגיה', 'No ads, unlimited energy')}</li>
                 <li>{t(`גישה מלאה למבחן ${exam.nameShort}`, `Full access for ${exam.nameShort}`)}</li>
                 <li>{t('כל הסימולציות והתרגול הממוקד', 'All sims and focused practice')}</li>
+                {interval === 'lifetime' && <li>{t('תשלום חד-פעמי — גישה קבועה', 'One payment — permanent access')}</li>}
               </ul>
               {(() => {
-                const sku = interval === 'year' ? plusYear : plusMonth;
-                const url = skuCheckout(sku, exam.id);
+                const url = skuCheckout(plusSku, exam.id);
                 return url ? (
                   <a className="btn btn-gold mt" href={url} target="_blank" rel="noopener noreferrer">
                     {t('לרכישת Plus ←', 'Get Plus →')}
@@ -295,15 +302,15 @@ export default function UpgradePage() {
                   <span className="chip good">-{proSave}%</span>
                 )}
               </div>
-              <p className="price-xl">{skuPrice(interval === 'year' ? proYear : proMonth)}</p>
+              <p className="price-xl">{skuPrice(proSku)}</p>
               <ul className="tips">
                 <li>{t('כל המבחנים (כולל SAT/GMAT)', 'All exams (incl. SAT/GMAT)')}</li>
                 <li>{t('בלי פרסומות', 'No ads')}</li>
                 <li>{t('החלפת מבחן חופשית', 'Free exam switching')}</li>
+                {interval === 'lifetime' && <li>{t('תשלום חד-פעמי — גישה קבועה', 'One payment — permanent access')}</li>}
               </ul>
               {(() => {
-                const sku = interval === 'year' ? proYear : proMonth;
-                const url = skuCheckout(sku);
+                const url = skuCheckout(proSku);
                 return url ? (
                   <a className="btn mt" href={url} target="_blank" rel="noopener noreferrer">
                     {t('לרכישת Pro ←', 'Get Pro →')}
@@ -316,11 +323,11 @@ export default function UpgradePage() {
           </div>
 
           <div className="card">
-            <h3 style={{ marginTop: 0 }}>{t('מעדיפים תשלום חד-פעמי?', 'Prefer a one-time payment?')}</h3>
+            <h3 style={{ marginTop: 0 }}>{t('מנוי זמני (לקראת מבחן)', 'Temporary pass (exam window)')}</h3>
             <p className="muted small">
               {t(
-                `מנוי ${exam.nameShort} ל-90 יום בלי חידוש אוטומטי — ${skuPrice(passOnce)}.`,
-                `${exam.nameShort} pass for 90 days, no auto-renew — ${skuPrice(passOnce)}.`,
+                `גישה ל-${exam.nameShort} ל-90 יום בלי חידוש אוטומטי — ${skuPrice(passOnce)}. מתאים למי שמתכונן לתאריך ספציפי.`,
+                `${exam.nameShort} access for 90 days, no auto-renew — ${skuPrice(passOnce)}. Best when you have a fixed test date.`,
               )}
             </p>
             {skuCheckout(passOnce, exam.id) ? (
