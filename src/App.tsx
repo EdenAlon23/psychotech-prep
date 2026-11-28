@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { HashRouter, NavLink, Route, Routes, Link, useLocation } from 'react-router-dom';
-import { currentExam } from './services/profile';
 import HomePage from './pages/HomePage';
+import AccountMenu from './components/AccountMenu';
 import { DEVELOPER } from './components/DeveloperCard';
 import AdSlot from './components/AdSlot';
+import ExamSwitcher from './components/ExamSwitcher';
 import PremiumGate from './components/PremiumGate';
 import { Atmosphere } from './components/VisualMotif';
 import { refreshCloudSession } from './services/cloud';
@@ -33,13 +34,6 @@ function PageTransition({ children }: { children: ReactNode }) {
   const loc = useLocation();
   useEffect(() => { window.scrollTo({ top: 0 }); }, [loc.pathname]);
   return <div key={loc.pathname} className="page-enter">{children}</div>;
-}
-
-function ExamChip() {
-  const [exam, setExam] = useState(currentExam());
-  const { t } = useT();
-  useEffect(() => { const f = () => setExam(currentExam()); window.addEventListener('pp:profile', f); return () => window.removeEventListener('pp:profile', f); }, []);
-  return <Link to="/start" className="exam-chip" title={t('החלפת מבחן', 'Switch exam')}>{exam.icon} {exam.nameShort} <span aria-hidden>▾</span></Link>;
 }
 
 /** `he` = Hebrew-only pages (vocabulary, interview with an assessor, personality, the Israeli test guide). */
@@ -75,11 +69,11 @@ export default function App() {
       <header className="app-header">
         <div className="header-inner">
           <Link to="/" className="brand"><span className="brand-badge">✦</span> <span className="brand-name">PsychoTech<b>Prep</b></span></Link>
-          <ExamChip />
+          <ExamSwitcher />
           <nav className="nav" aria-label={t('ניווט ראשי', 'Main navigation')}>
             {navFor(lang).map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{t(n.he, n.en)}</NavLink>)}
             <NavLink to="/upgrade" className="nav-plans">{t('מסלולים', 'Plans')}</NavLink>
-            <NavLink to="/settings" aria-label={t('הגדרות', 'Settings')}>⚙️</NavLink>
+            <AccountMenu />
           </nav>
         </div>
       </header>

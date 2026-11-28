@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HeroMotif } from '../components/VisualMotif';
 import { EXAMS, isExamId, type ExamId } from '../data/exams';
-import { examById, getProfile, saveProfile, type Profile } from '../services/profile';
+import { activateExamTrack, addExamTrack, updateExamTrack } from '../services/examTracks';
+import { examById, getProfile } from '../services/profile';
 
 const PROVIDERS = ['לא ידוע', 'אדם מילוא', 'מכון הדס', 'ענבל', 'המכון לניהול', 'נובה', 'מכון מלם', 'גיוון', 'אחר'];
 const LEVELS: { v: 1 | 2 | 3; t: string; d: string; tEn: string; dEn: string }[] = [
@@ -31,14 +32,25 @@ export default function StartPage() {
 
   const finish = () => {
     const tNum = Number(target);
-    const p: Profile = {
-      examId, testDate, minutesPerDay: minutes, level,
-      target: target && Number.isFinite(tNum) ? Math.min(exam.score.max, Math.max(exam.score.min, tNum)) : null,
+    const resolvedTarget =
+      target && Number.isFinite(tNum) ? Math.min(exam.score.max, Math.max(exam.score.min, tNum)) : null;
+    addExamTrack(examId, {
+      testDate,
+      target: resolvedTarget,
+      minutesPerDay: minutes,
+      level,
       employer: exam.asksEmployer ? employer.trim().slice(0, 80) || undefined : undefined,
       provider: exam.asksEmployer && provider !== 'לא ידוע' ? provider : undefined,
-      createdAt: prev?.createdAt ?? Date.now(),
-    };
-    saveProfile(p);
+    });
+    updateExamTrack(examId, {
+      testDate,
+      target: resolvedTarget,
+      minutesPerDay: minutes,
+      level,
+      employer: exam.asksEmployer ? employer.trim().slice(0, 80) || undefined : undefined,
+      provider: exam.asksEmployer && provider !== 'לא ידוע' ? provider : undefined,
+    });
+    activateExamTrack(examId);
     nav('/');
   };
 
