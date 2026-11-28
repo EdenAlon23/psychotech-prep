@@ -4,7 +4,7 @@ import { currentPlan, paywallEnabled } from './entitlements';
 
 const ENERGY_KEY = 'pp.energy.v1';
 
-interface EnergyState {
+export interface EnergyState {
   day: string;
   balance: number;
   /** Lifetime full simulations used on free (trial). */
@@ -12,6 +12,45 @@ interface EnergyState {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
+
+/** Pure: roll a stored balance into a new calendar day (or keep same-day state). */
+export function applyDailyRefill(
+  state: EnergyState,
+  day: string,
+  refill = ENERGY_DAILY_REFILL,
+  cap = ENERGY_CAP_FREE,
+): EnergyState {
+  if (state.day === day) {
+    return {
+      day: state.day,
+      balance: Number.isFinite(state.balance) ? state.balance : refill,
+      fullSimTrialUsed: Boolean(state.fullSimTrialUsed),
+    };
+  }
+  return {
+    day,
+    balance: Math.min(cap, refill + Math.max(0, state.balance)),
+    fullSimTrialUsed: Boolean(state.fullSimTrialUsed),
+  };
+}
+
+/** Pure: spend energy for a feature (trial full-sim is free once). */
+export function applySpend(
+  state: EnergyState,
+  feature: FeatureKey,
+  cost: number,
+): { ok: true; state: EnergyState } | { ok: false } {
+  if (feature === 'simulation_all' && !state.fullSimTrialUsed) {
+    return { ok: true, state: { ...state, fullSimTrialUsed: true } };
+  }
+  if (state.balance < cost) return { ok: false };
+  return { ok: true, state: { ...state, balance: state.balance - cost } };
+}
+
+/** Pure: credit a purchased pack (soft upper bound so balances stay sane). */
+export function applyCredit(state: EnergyState, amount: number, softCap = ENERGY_CAP_FREE + 200): EnergyState {
+  return { ...state, balance: Math.min(softCap, state.balance + amount) };
+}
 
 function defaultState(): EnergyState {
   return { day: today(), balance: ENERGY_DAILY_REFILL, fullSimTrialUsed: false };
@@ -22,18 +61,7 @@ function read(): EnergyState {
     const raw = localStorage.getItem(ENERGY_KEY);
     if (!raw) return defaultState();
     const s = JSON.parse(raw) as EnergyState;
-    if (s.day !== today()) {
-      return {
-        day: today(),
-        balance: Math.min(ENERGY_CAP_FREE, ENERGY_DAILY_REFILL + Math.max(0, s.balance)),
-        fullSimTrialUsed: Boolean(s.fullSimTrialUsed),
-      };
-    }
-    return {
-      day: s.day,
-      balance: Number.isFinite(s.balance) ? s.balance : ENERGY_DAILY_REFILL,
-      fullSimTrialUsed: Boolean(s.fullSimTrialUsed),
-    };
+    return applyDailyRefill(s, today());
   } catch {
     return defaultState();
   }
@@ -97,25 +125,28 @@ export function canAffordEnergy(feature: FeatureKey): boolean {
 /** Spend energy for a launch. Returns false if not enough. */
 export function spendEnergy(feature: FeatureKey): boolean {
   if (energyUnlimited()) return true;
-  const s = read();
-  if (feature === 'simulation_all' && !s.fullSimTrialUsed) {
-    s.fullSimTrialUsed = true;
-    write(s);
-    return true;
-  }
-  const cost = energyCostFor(feature);
-  if (s.balance < cost) return false;
-  s.balance -= cost;
-  write(s);
+  const result = applySpend(read(), feature, energyCostFor(feature));
+  if (!result.ok) return false;
+  write(result.state);
   return true;
 }
 
-/** Credit energy from a purchased pack (capped only for free UX soft cap + pack). */
+/** Credit energy from a purchased pack. */
 export function creditEnergy(amount: number): number {
-  const s = read();
-  s.balance = Math.min(ENERGY_CAP_FREE + 200, s.balance + amount);
-  write(s);
-  return s.balance;
+  const next = applyCredit(read(), amount);
+  write(next);
+  return next.balance;
+}
+
+/** Merge cloud energy balance into local storage (take the higher of the two balances). */
+export function mergeCloudEnergy(cloud: { balance: number; fullSimTrialUsed: boolean } | null | undefined): void {
+  if (!cloud) return;
+  const local = read();
+  write({
+    day: today(),
+    balance: Math.max(local.balance, cloud.balance),
+    fullSimTrialUsed: local.fullSimTrialUsed || cloud.fullSimTrialUsed,
+  });
 }
 
 export function energySnapshot(): EnergyState & { unlimited: boolean } {

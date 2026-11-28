@@ -1,5 +1,6 @@
 import type { ExamId } from '../data/exams';
 import type { PlanId } from '../models/plan';
+import { mergeCloudEnergy } from './energy';
 import { currentExam } from './profile';
 import { exportAll, importAll } from './storage';
 
@@ -9,10 +10,20 @@ export interface CloudUser {
   displayName: string | null;
 }
 
+export interface CloudOrg {
+  id: string;
+  name: string;
+  seatLimit: number;
+  validUntil: string;
+  inviteCode: string;
+}
+
 interface MeResponse {
   user: CloudUser | null;
   plan?: PlanId | 'pass';
   adsAllowed?: boolean;
+  energy?: { balance: number; fullSimTrialUsed: boolean } | null;
+  org?: CloudOrg | null;
   entitlements?: unknown[];
 }
 
@@ -27,6 +38,8 @@ const API = {
 
 let cachedPlan: PlanId | null = null;
 let cachedUser: CloudUser | null = null;
+let cachedOrg: CloudOrg | null = null;
+let cachedAdsAllowed: boolean | null = null;
 
 export function getCachedCloudPlan(): PlanId | null {
   return cachedPlan;
@@ -34,6 +47,14 @@ export function getCachedCloudPlan(): PlanId | null {
 
 export function getCachedCloudUser(): CloudUser | null {
   return cachedUser;
+}
+
+export function getCachedCloudOrg(): CloudOrg | null {
+  return cachedOrg;
+}
+
+export function getCachedAdsAllowed(): boolean | null {
+  return cachedAdsAllowed;
 }
 
 async function json<T>(input: RequestInfo, init?: RequestInit): Promise<T | null> {
@@ -61,9 +82,14 @@ export async function refreshCloudSession(examId: ExamId = currentExam().id): Pr
   cachedUser = data.user;
   if (!data.user) {
     cachedPlan = null;
+    cachedOrg = null;
+    cachedAdsAllowed = null;
   } else {
     const raw = data.plan ?? 'free';
     cachedPlan = raw === 'pass' ? 'plus' : raw;
+    cachedOrg = data.org ?? null;
+    cachedAdsAllowed = data.adsAllowed ?? cachedPlan === 'free';
+    mergeCloudEnergy(data.energy);
   }
   return data;
 }
@@ -112,6 +138,8 @@ export async function cloudLogout(): Promise<void> {
   await json(API.logout, { method: 'POST' });
   cachedUser = null;
   cachedPlan = null;
+  cachedOrg = null;
+  cachedAdsAllowed = null;
 }
 
 /** Upload localStorage backup blob to Neon (source of truth when logged in). */
