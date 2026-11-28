@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import { DEVELOPER } from './components/DeveloperCard';
 import AdSlot from './components/AdSlot';
 import PremiumGate from './components/PremiumGate';
+import { Atmosphere } from './components/VisualMotif';
 import { refreshCloudSession } from './services/cloud';
 import { paywallEnabled } from './services/entitlements';
 import { refreshLicense } from './services/license';
@@ -70,13 +71,14 @@ export default function App() {
   useEffect(() => { applyDocumentLang(lang); }, [lang]);
   return (
     <HashRouter>
+      <Atmosphere>
       <header className="app-header">
         <div className="header-inner">
           <Link to="/" className="brand"><span className="brand-badge">✦</span> <span className="brand-name">PsychoTech<b>Prep</b></span></Link>
           <ExamChip />
           <nav className="nav" aria-label={t('ניווט ראשי', 'Main navigation')}>
             {navFor(lang).map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{t(n.he, n.en)}</NavLink>)}
-            <NavLink to="/upgrade">{t('מסלולים', 'Plans')}</NavLink>
+            <NavLink to="/upgrade" className="nav-plans">{t('מסלולים', 'Plans')}</NavLink>
             <NavLink to="/settings" aria-label={t('הגדרות', 'Settings')}>⚙️</NavLink>
           </nav>
         </div>
@@ -110,9 +112,11 @@ export default function App() {
       <footer className="footer">
         {t('נוצר על ידי', 'Created by')} <a href={DEVELOPER.linkedin} target="_blank" rel="noopener noreferrer">{t(DEVELOPER.name, DEVELOPER.nameEn)}</a>
         {' · '}<Link to="/exams">{t('כל המבחנים', 'All exams')}</Link>
+        {' · '}<Link to="/upgrade">{t('מסלולים', 'Plans')}</Link>
         <br />
         {t('כל השאלות מקוריות ונכתבו/נוצרו לצורכי תרגול. הנתונים נשמרים מקומית בדפדפן בלבד.', 'All questions are original and written or generated for practice. Your data stays in this browser only.')}
       </footer>
+      </Atmosphere>
     </HashRouter>
   );
 }

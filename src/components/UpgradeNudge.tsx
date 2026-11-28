@@ -28,12 +28,12 @@ export default function UpgradeNudge() {
     <section className="card upgrade-nudge rise">
       <div className="row spread">
         <div>
-          <h2 className="display" style={{ margin: 0, fontSize: '1.15rem' }}>
-            {t('להמשיך בלי הגבלות?', 'Keep going without limits?')}
+          <h2 className="display" style={{ margin: 0, fontSize: '1.2rem' }}>
+            {t('אתם במומנטום — אל תעצרו באמצע', "You're on a roll — don't stop mid-prep")}
           </h2>
           <p className="muted small" style={{ marginBottom: 0 }}>{copy}</p>
         </div>
-        <Link className="btn btn-gold" to="/upgrade">{t('למסלולים', 'See plans')}</Link>
+        <Link className="btn btn-gold" to="/upgrade">{t('לשדרג עכשיו ✦', 'Upgrade now ✦')}</Link>
       </div>
     </section>
   );

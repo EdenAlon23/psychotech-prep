@@ -11,6 +11,7 @@ import type { QuizPlan } from '../models/attempt';
 import AdSlot from '../components/AdSlot';
 import { DeveloperCard } from '../components/DeveloperCard';
 import UpgradeNudge from '../components/UpgradeNudge';
+import { HeroMotif } from '../components/VisualMotif';
 import { sectionText, useT } from '../i18n';
 import { getEnergyBalance, energyUnlimited } from '../services/energy';
 import { paywallEnabled } from '../services/entitlements';
@@ -53,12 +54,19 @@ export default function HomePage() {
             <p className="hero-eyebrow">{exam.icon} {exam.name}</p>
             <h1 className="display hero-title">{t('התוכנית שלך', 'Your study plan')}<br /><span className="gold-text">{t(`למבחן ${exam.nameShort}`, `for the ${exam.nameShort}`)}</span></h1>
             <p className="hero-sub">{exam.summary}</p>
+            <ul className="proof-strip">
+              <li>{t('מותאם אליך', 'Built for you')}</li>
+              <li>{t('סימולציה בתנאי אמת', 'Real exam conditions')}</li>
+              <li>{t('מעקב התקדמות', 'Progress tracking')}</li>
+            </ul>
             <div className="row mt">
               <button className="btn btn-gold btn-lg" onClick={() => start(examSimulationPlan(exam, attempts))}>{t('▶ סימולציה מלאה', '▶ Full practice test')}</button>
               <button className="btn btn-ghost-light btn-lg" onClick={() => start(focusPlan(attempts))}>{t('🎯 תרגול ממוקד', '🎯 Focused practice')}</button>
+              <Link className="btn btn-ghost-light" to="/upgrade">{t('✦ מסלולים', '✦ Plans')}</Link>
             </div>
           </div>
           <div className="hero-side stagger">
+            <HeroMotif variant="focus" />
             {plan.daysLeft !== null && plan.daysLeft >= 0 ? (
               <div className="glass-tile"><span className="tile-num">{plan.daysLeft}</span><span className="tile-lbl">{t('ימים למבחן', 'days to the exam')}</span></div>
             ) : (

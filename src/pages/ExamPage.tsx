@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { HeroMotif } from '../components/VisualMotif';
 import { EXAMS, EXAM_BY_ID, isExamId, type ExamDef } from '../data/exams';
 import { SECTION_BY_ID } from '../data/sections';
 import { getProfile } from '../services/profile';
@@ -34,9 +35,10 @@ export function ExamsIndexPage() {
   );
   return (
     <div className="stack">
-      <div className="page-head">
+      <div className="page-head rise">
+        <p className="eyebrow">✦ PsychoTech Prep</p>
         <h1 className="display">{t('לאיזה מבחן מתכוננים?', 'Which exam are you preparing for?')}</h1>
-        <p>{t('לכל מבחן יש מבנה, סימולציה ותוכנית לימוד משלו. בחרו מבחן כדי לראות מה כולל ההכנה.', 'Each exam has its own structure, practice test and study plan. Pick one to see what the prep includes.')}</p>
+        <p>{t('לכל מבחן יש מבנה, סימולציה ותוכנית לימוד משלו — בסטנדרט הזהב של ההכנה הדיגיטלית.', 'Each exam has its own structure, practice test and study plan — the gold standard of digital prep.')}</p>
       </div>
       <div className="exam-grid stagger">
         {EXAMS.map((e) => (
@@ -90,13 +92,22 @@ export default function ExamPage() {
     <article className="stack exam-landing" lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'}>
       <section className="hero rise">
         <span className="orb orb-a" /><span className="orb orb-b" />
+        <div className="hero-visual" aria-hidden>
+          <HeroMotif variant={exam.lang === 'en' ? 'orbit' : 'matrix'} />
+        </div>
         <div className="hero-content">
         <p className="hero-eyebrow">{exam.icon} {exam.org}</p>
         <h1 className="display hero-title">{t(`הכנה ${withLe(exam.name)}`, `${exam.name} prep`)}</h1>
         <p className="hero-sub">{exam.summary}</p>
         <p className="hero-sub small">{t('למי', 'For')}: {exam.audience}</p>
+        <ul className="proof-strip">
+          <li>{t('סימולציה במבנה המבחן', 'Exam-style simulation')}</li>
+          <li>{t('תרגול אדפטיבי', 'Adaptive practice')}</li>
+          <li>{t('הערכת ציון', 'Score estimate')}</li>
+        </ul>
         <div className="row mt">
           <Link className="btn btn-gold btn-lg" to={startTo}>{isCurrent ? t('להמשך ההכנה ←', 'Continue my prep →') : t('להתחיל להתכונן ←', 'Start preparing →')}</Link>
+          <Link className="btn btn-ghost-light btn-lg" to="/upgrade">{t('למסלולים ←', 'See plans →')}</Link>
           <Link className="btn btn-ghost-light btn-lg" to="/exams">{t('מבחנים נוספים', 'Other exams')}</Link>
         </div>
         </div>

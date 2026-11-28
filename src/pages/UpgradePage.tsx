@@ -11,6 +11,7 @@ import {
   type PricingSku,
 } from '../data/pricing';
 import type { FeatureKey } from '../models/plan';
+import { HeroMotif } from '../components/VisualMotif';
 import { getCachedCloudUser } from '../services/cloud';
 import { getEnergyBalance, energyUnlimited } from '../services/energy';
 import { currentPlan, getLicense, paywallEnabled } from '../services/entitlements';
@@ -155,14 +156,47 @@ export default function UpgradePage() {
 
   return (
     <div className="stack upgrade-page">
-      <div className="page-head">
-        <h1 className="display">{t('מסלולים ומחירים', 'Plans and pricing')}</h1>
-        <p className="muted">
-          {t(
-            'מתחילים בחינם עם אנרגיה יומית. כשמוכנים — Plus למבחן אחד, Pro לכל המבחנים, או חבילת ארגון.',
-            'Start free with daily energy. When ready — Plus for one exam, Pro for all exams, or an org pack.',
+      <section className="upgrade-hero rise">
+        <div>
+          <p className="hero-eyebrow">✦ {t('הסטנדרט הזהב', 'The gold standard')}</p>
+          <h1 className="display">{t('השקיעו בהכנה — לא בעוד סבב מבחנים', 'Invest in prep — not another exam retake')}</h1>
+          <p className="lead">
+            {t(
+              'סימולציות בלי הגבלה, בלי פרסומות, ותרגול שמזהה חולשות. מתחילים בחינם — כשמרגישים את המומנטום, Plus או Pro פותחים הכל.',
+              'Unlimited sims, no ads, and practice that finds weak spots. Start free — when you feel the momentum, Plus or Pro unlock everything.',
+            )}
+          </p>
+          <ul className="proof-strip">
+            <li>{t('בלי התחייבות ארוכה', 'No long lock-in')}</li>
+            <li>{t('חיסכון שנתי משמעותי', 'Meaningful yearly savings')}</li>
+            <li>{t('ארגונים בלי פרסומות', 'Orgs: always ad-free')}</li>
+          </ul>
+        </div>
+        <HeroMotif variant="gold" />
+      </section>
+
+      <div className="value-rail stagger">
+        <div className="tile"><strong>6</strong><span>{t('סוגי מבחנים', 'exam types')}</span></div>
+        <div className="tile"><strong>∞</strong><span>{t('שאלות מחוללות', 'generated questions')}</span></div>
+        <div className="tile"><strong>1</strong><span>{t('תוכנית אישית', 'personal plan')}</span></div>
+      </div>
+
+      <div className="marquee" aria-hidden>
+        <div className="marquee-track">
+          {[0, 1].flatMap((copy) =>
+            [
+              t('סימולציה מלאה', 'Full simulation'),
+              t('תרגול אדפטיבי', 'Adaptive drills'),
+              t('מחברת טעויות', 'Mistakes notebook'),
+              t('הערכת ציון', 'Score estimate'),
+              t('הכנה לראיון', 'Interview prep'),
+              t('בלי פרסומות ב-Plus', 'Ad-free on Plus'),
+            ].map((label, i) => <span key={`${copy}-${i}`}>{label}</span>),
           )}
-        </p>
+        </div>
+      </div>
+
+      <div className="page-head" style={{ marginBottom: 0 }}>
         {!paywallEnabled() && (
           <p className="chip good">{t('כרגע הכל פתוח בחינם באתר — המחירים מוצגים לתצוגה.', 'Everything is free right now — prices are shown for preview.')}</p>
         )}
@@ -228,13 +262,14 @@ export default function UpgradePage() {
             </div>
 
             <div className="card pricing-card pricing-card-featured">
+              <span className="pricing-badge">{t('הכי פופולרי', 'Most popular')}</span>
               <div className="row spread">
                 <h3 style={{ margin: 0 }}>Plus · {exam.icon} {exam.nameShort}</h3>
                 {interval === 'year' && plusSave != null && (
                   <span className="chip good">-{plusSave}%</span>
                 )}
               </div>
-              <p className="chip primary">{skuPrice(interval === 'year' ? plusYear : plusMonth)}</p>
+              <p className="price-xl">{skuPrice(interval === 'year' ? plusYear : plusMonth)}</p>
               <ul className="tips">
                 <li>{t('בלי פרסומות, בלי מגבלת אנרגיה', 'No ads, unlimited energy')}</li>
                 <li>{t(`גישה מלאה למבחן ${exam.nameShort}`, `Full access for ${exam.nameShort}`)}</li>
@@ -260,7 +295,7 @@ export default function UpgradePage() {
                   <span className="chip good">-{proSave}%</span>
                 )}
               </div>
-              <p className="chip primary">{skuPrice(interval === 'year' ? proYear : proMonth)}</p>
+              <p className="price-xl">{skuPrice(interval === 'year' ? proYear : proMonth)}</p>
               <ul className="tips">
                 <li>{t('כל המבחנים (כולל SAT/GMAT)', 'All exams (incl. SAT/GMAT)')}</li>
                 <li>{t('בלי פרסומות', 'No ads')}</li>
