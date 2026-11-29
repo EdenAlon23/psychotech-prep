@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
+/** Compress marketing JPEGs in-place for faster loads (run: node scripts/compress-imagery.mjs). */
 const dir = path.resolve('public/imagery');
 const inputs = [
   { file: 'hero-exam-desk.jpg', width: 1600, quality: 72 },
