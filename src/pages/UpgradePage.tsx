@@ -80,7 +80,7 @@ export default function UpgradePage() {
   );
   const reason = params.get('reason');
   const feature = params.get('feature') as FeatureKey | null;
-  const continueTo = sanitizeNext(params.get('next'), '/');
+  const continueTo = sanitizeNext(params.get('next'), '/app');
   const exam = currentExam();
   const license = getLicense();
   const plan = currentPlan(exam.id);

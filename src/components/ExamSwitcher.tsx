@@ -72,7 +72,7 @@ export default function ExamSwitcher() {
     refresh();
     setOpen(false);
     setAdding(false);
-    navigate('/');
+    navigate('/app');
   };
 
   const add = (id: ExamId) => {

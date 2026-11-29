@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
     (env.VITE_PAYWALL_FORCE_OFF || process.env.VITE_PAYWALL_FORCE_OFF) === '1';
   const paywall = forceOff ? 'off' : 'on';
   return {
-    base: './',
+    base: '/',
     plugins: [react()],
     define: {
       'import.meta.env.VITE_PAYWALL': JSON.stringify(paywall),

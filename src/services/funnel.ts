@@ -39,13 +39,13 @@ export function funnelPath(step: FunnelStep = resolveFunnel(), next?: string): s
     case 'exam':
       return '/start';
     case 'plan':
-      return `/upgrade?next=${encodeURIComponent(fallback ?? '/')}`;
+      return `/upgrade?next=${encodeURIComponent(fallback ?? '/app')}`;
     default:
-      return fallback ?? '/';
+      return fallback ?? '/app';
   }
 }
 
-export function sanitizeNext(raw: string | null | undefined, fallback = '/'): string {
+export function sanitizeNext(raw: string | null | undefined, fallback = '/app'): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
   return raw;
 }

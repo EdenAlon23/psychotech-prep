@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { HashRouter, NavLink, Route, Routes, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter, NavLink, Route, Routes, Link, useLocation } from 'react-router-dom';
 import HomePage from './pages/HomePage';
+import LandingPage from './pages/LandingPage';
 import AccountMenu from './components/AccountMenu';
 import { DEVELOPER } from './components/DeveloperCard';
 import AdSlot from './components/AdSlot';
@@ -14,7 +15,6 @@ import { paywallEnabled } from './services/entitlements';
 import { refreshLicense } from './services/license';
 import { applyDocumentLang, useT, type Lang } from './i18n';
 
-// Route-level code splitting: the quiz engine & content load only when needed.
 const PracticePage = lazy(() => import('./pages/PracticePage'));
 const SimulationsPage = lazy(() => import('./pages/SimulationsPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));
@@ -32,16 +32,15 @@ const AccountPage = lazy(() => import('./pages/AccountPage'));
 const ExamPage = lazy(() => import('./pages/ExamPage'));
 const ExamsIndexPage = lazy(() => import('./pages/ExamPage').then((m) => ({ default: m.ExamsIndexPage })));
 
-/** Re-mounts on every route change (key = path) so the enter animation replays: a light page transition. */
 function PageTransition({ children }: { children: ReactNode }) {
   const loc = useLocation();
   useEffect(() => { window.scrollTo({ top: 0 }); }, [loc.pathname]);
   return <div key={loc.pathname} className="page-enter">{children}</div>;
 }
 
-/** `he` = Hebrew-only pages (vocabulary, interview with an assessor, personality, the Israeli test guide). */
+/** App nav (hidden on the public landing page). */
 const NAV: { to: string; he: string; en: string; end?: boolean; heOnly?: boolean }[] = [
-  { to: '/', he: 'בית', en: 'Home', end: true },
+  { to: '/app', he: 'בית', en: 'Home', end: true },
   { to: '/simulations', he: 'סימולציות', en: 'Practice tests' },
   { to: '/practice', he: 'תרגול', en: 'Practice' },
   { to: '/vocab', he: 'אוצר מילים', en: '', heOnly: true },
@@ -56,68 +55,105 @@ const NAV: { to: string; he: string; en: string; end?: boolean; heOnly?: boolean
 
 const navFor = (lang: Lang) => NAV.filter((n) => lang === 'he' || !n.heOnly);
 
-/**
- * HashRouter: the site is static (GitHub Pages / Vercel) – hash routes work on
- * any static host with no server-side rewrite rules.
- */
-export default function App() {
-  // Re-check a stored license once a day so refunded keys stop working.
-  useEffect(() => { if (paywallEnabled()) void refreshLicense(); }, []);
-  // Hydrate Neon session + entitlements when the API is available.
-  useEffect(() => { void refreshCloudSession(); }, []);
+function AppChrome({ children }: { children: ReactNode }) {
+  const loc = useLocation();
   const { t, lang } = useT();
-  useEffect(() => { applyDocumentLang(lang); }, [lang]);
+  const isLanding = loc.pathname === '/';
+
   return (
-    <HashRouter>
-      <Atmosphere>
-      <header className="app-header">
+    <Atmosphere>
+      <header className={`app-header${isLanding ? ' is-landing' : ''}`}>
         <div className="header-inner">
-          <Link to="/" className="brand"><span className="brand-badge">✦</span> <span className="brand-name">PsychoTech<b>Prep</b></span></Link>
-          <ExamSwitcher />
+          <Link to="/" className="brand">
+            <span className="brand-badge">✦</span>{' '}
+            <span className="brand-name">PsychoTech<b>Prep</b></span>
+          </Link>
+          {!isLanding && <ExamSwitcher />}
           <nav className="nav" aria-label={t('ניווט ראשי', 'Main navigation')}>
-            {navFor(lang).map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{t(n.he, n.en)}</NavLink>)}
-            <NavLink to="/upgrade" className="nav-plans">{t('מסלולים', 'Plans')}</NavLink>
-            <AccountMenu />
+            {isLanding ? (
+              <>
+                <NavLink to="/account?next=/start">{t('התחברות', 'Sign in')}</NavLink>
+                <NavLink to="/upgrade" className="nav-plans">{t('מסלולים', 'Plans')}</NavLink>
+              </>
+            ) : (
+              <>
+                {navFor(lang).map((n) => (
+                  <NavLink key={n.to} to={n.to} end={n.end}>{t(n.he, n.en)}</NavLink>
+                ))}
+                <NavLink to="/upgrade" className="nav-plans">{t('מסלולים', 'Plans')}</NavLink>
+                <AccountMenu />
+              </>
+            )}
           </nav>
         </div>
       </header>
-      <AdSlot placement="banner" />
-      <main className="container">
-        <Suspense fallback={<div className="empty"><span className="spinner" aria-label={t('טוען', 'Loading')} /></div>}>
-          <PageTransition>
-          <Routes>
-            <Route path="/start" element={<StartPage />} />
-            <Route path="/" element={<FunnelGate require="exam"><HomePage /></FunnelGate>} />
-            <Route path="/practice" element={<FunnelGate><PracticePage /></FunnelGate>} />
-            <Route path="/simulations" element={<FunnelGate><SimulationsPage /></FunnelGate>} />
-            <Route path="/quiz" element={<FunnelGate><QuizPage /></FunnelGate>} />
-            <Route path="/results/:id" element={<FunnelGate require="exam"><ResultsPage /></FunnelGate>} />
-            <Route path="/analytics" element={<FunnelGate require="exam"><AnalyticsPage /></FunnelGate>} />
-            <Route path="/mistakes" element={<FunnelGate><MistakesPage /></FunnelGate>} />
-            <Route path="/interview" element={<FunnelGate><PremiumGate feature="interview_coach" title="הכנה לראיון"><InterviewPage /></PremiumGate></FunnelGate>} />
-            <Route path="/personality" element={<FunnelGate><PremiumGate feature="personality_analysis" title="שאלון אישיות"><PersonalityPage /></PremiumGate></FunnelGate>} />
-            <Route path="/guide" element={<GuidePage />} />
-            <Route path="/vocab" element={<FunnelGate><VocabPage /></FunnelGate>} />
-            <Route path="/settings" element={<FunnelGate require="login"><SettingsPage /></FunnelGate>} />
-            <Route path="/account" element={<AccountPage />} />
-            <Route path="/upgrade" element={<FunnelGate require="exam"><UpgradePage /></FunnelGate>} />
-            <Route path="/exams" element={<ExamsIndexPage />} />
-            <Route path="/exams/:id" element={<ExamPage />} />
-            <Route path="*" element={<div className="card empty"><p>{t('הדף לא נמצא', 'Page not found')}</p><Link className="btn" to="/">{t('לדף הבית', 'Back to home')}</Link></div>} />
-          </Routes>
-          </PageTransition>
-        </Suspense>
-      </main>
-      <StickyUpgradeBar />
+      {!isLanding && <AdSlot placement="banner" />}
+      <main className="container">{children}</main>
+      {!isLanding && <StickyUpgradeBar />}
       <footer className="footer">
-        <p className="footer-brand">✦ PsychoTech<b>Prep</b> — {t('הסטנדרט הזהב להכנה למבחן', 'the gold standard in exam prep')}</p>
-        {t('נוצר על ידי', 'Created by')} <a href={DEVELOPER.linkedin} target="_blank" rel="noopener noreferrer">{t(DEVELOPER.name, DEVELOPER.nameEn)}</a>
+        <p className="footer-brand">
+          ✦ PsychoTech<b>Prep</b> — {t('הסטנדרט הזהב להכנה למבחן', 'the gold standard in exam prep')}
+        </p>
+        {t('נוצר על ידי', 'Created by')}{' '}
+        <a href={DEVELOPER.linkedin} target="_blank" rel="noopener noreferrer">
+          {t(DEVELOPER.name, DEVELOPER.nameEn)}
+        </a>
         {' · '}<Link to="/exams">{t('כל המבחנים', 'All exams')}</Link>
         {' · '}<Link to="/upgrade">{t('מסלולים', 'Plans')}</Link>
         <br />
-        {t('כל השאלות מקוריות ונכתבו/נוצרו לצורכי תרגול. עם חשבון — הנתונים מסונכרנים לענן; בלי חשבון הם נשמרים בדפדפן.', 'All questions are original and written or generated for practice. With an account, progress syncs to the cloud; otherwise it stays in this browser.')}
+        {t(
+          'כל השאלות מקוריות ונכתבו/נוצרו לצורכי תרגול. עם חשבון — הנתונים מסונכרנים לענן; בלי חשבון הם נשמרים בדפדפן.',
+          'All questions are original and written or generated for practice. With an account, progress syncs to the cloud; otherwise it stays in this browser.',
+        )}
       </footer>
-      </Atmosphere>
-    </HashRouter>
+    </Atmosphere>
+  );
+}
+
+/** Clean URLs via BrowserRouter + Vercel SPA rewrite to index.html. */
+export default function App() {
+  useEffect(() => { if (paywallEnabled()) void refreshLicense(); }, []);
+  useEffect(() => { void refreshCloudSession(); }, []);
+  const { t, lang } = useT();
+  useEffect(() => { applyDocumentLang(lang); }, [lang]);
+
+  return (
+    <BrowserRouter>
+      <AppChrome>
+        <Suspense fallback={<div className="empty"><span className="spinner" aria-label={t('טוען', 'Loading')} /></div>}>
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/start" element={<StartPage />} />
+              <Route path="/app" element={<FunnelGate require="exam"><HomePage /></FunnelGate>} />
+              <Route path="/practice" element={<FunnelGate><PracticePage /></FunnelGate>} />
+              <Route path="/simulations" element={<FunnelGate><SimulationsPage /></FunnelGate>} />
+              <Route path="/quiz" element={<FunnelGate><QuizPage /></FunnelGate>} />
+              <Route path="/results/:id" element={<FunnelGate require="exam"><ResultsPage /></FunnelGate>} />
+              <Route path="/analytics" element={<FunnelGate require="exam"><AnalyticsPage /></FunnelGate>} />
+              <Route path="/mistakes" element={<FunnelGate><MistakesPage /></FunnelGate>} />
+              <Route path="/interview" element={<FunnelGate><PremiumGate feature="interview_coach" title="הכנה לראיון"><InterviewPage /></PremiumGate></FunnelGate>} />
+              <Route path="/personality" element={<FunnelGate><PremiumGate feature="personality_analysis" title="שאלון אישיות"><PersonalityPage /></PremiumGate></FunnelGate>} />
+              <Route path="/guide" element={<GuidePage />} />
+              <Route path="/vocab" element={<FunnelGate><VocabPage /></FunnelGate>} />
+              <Route path="/settings" element={<FunnelGate require="login"><SettingsPage /></FunnelGate>} />
+              <Route path="/account" element={<AccountPage />} />
+              <Route path="/upgrade" element={<UpgradePage />} />
+              <Route path="/exams" element={<ExamsIndexPage />} />
+              <Route path="/exams/:id" element={<ExamPage />} />
+              <Route
+                path="*"
+                element={(
+                  <div className="card empty">
+                    <p>{t('הדף לא נמצא', 'Page not found')}</p>
+                    <Link className="btn" to="/">{t('לדף הבית', 'Back to home')}</Link>
+                  </div>
+                )}
+              />
+            </Routes>
+          </PageTransition>
+        </Suspense>
+      </AppChrome>
+    </BrowserRouter>
   );
 }

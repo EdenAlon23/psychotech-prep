@@ -3,13 +3,22 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/global.css';
 
-/** Older bookmarks / crawlers use #!/path; HashRouter only matches #/path. */
+/**
+ * Legacy HashRouter bookmarks used `#/path` or `#!/path`.
+ * Rewrite once to clean BrowserRouter paths like `/path`.
+ */
 (() => {
-  const { hash } = window.location;
-  if (!hash.startsWith('#!')) return;
-  const rest = hash.slice(2);
-  const fixed = `#${rest.startsWith('/') ? rest : `/${rest}`}`;
-  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${fixed}`);
+  const { hash, pathname, search } = window.location;
+  if (!hash || hash === '#') return;
+  if (!(hash.startsWith('#/') || hash.startsWith('#!/'))) return;
+  const raw = hash.startsWith('#!') ? hash.slice(2) : hash.slice(1);
+  const next = raw.startsWith('/') ? raw : `/${raw}`;
+  // Avoid clobbering a real path that already exists alongside a leftover hash.
+  if (pathname !== '/' && pathname !== '') {
+    window.history.replaceState(null, '', `${pathname}${search}`);
+    return;
+  }
+  window.history.replaceState(null, '', next);
 })();
 
 createRoot(document.getElementById('root')!).render(
