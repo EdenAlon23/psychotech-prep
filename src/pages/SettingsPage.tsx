@@ -85,7 +85,7 @@ export default function SettingsPage() {
     activateExamTrack(id);
     refreshTracks();
     setMsg(t(`עברתם ל${EXAM_BY_ID[id].nameShort}`, `Switched to ${EXAM_BY_ID[id].nameShort}`));
-    navigate('/');
+    navigate('/app');
   };
 
   const add = (id: ExamId) => {
@@ -190,7 +190,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="row track-card-actions">
                   {currentlyActive ? (
-                    <button type="button" className="btn btn-sm" onClick={() => navigate('/')}>
+                    <button type="button" className="btn btn-sm" onClick={() => navigate('/app')}>
                       {t('לתוכנית ←', 'To plan →')}
                     </button>
                   ) : (

@@ -20,7 +20,7 @@ export default function StartPage() {
   const prev = getProfile();
   const [params] = useSearchParams();
   const fromLink = params.get('exam');
-  const [step, setStep] = useState(isExamId(fromLink) ? 1 : -1);
+  const [step, setStep] = useState(isExamId(fromLink) ? 1 : 0);
   const [examId, setExamId] = useState<ExamId>(isExamId(fromLink) ? fromLink : prev?.examId ?? 'psychotech');
   const [testDate, setTestDate] = useState(prev?.testDate ?? '');
   const [target, setTarget] = useState<string>(prev?.target?.toString() ?? '');
@@ -53,7 +53,7 @@ export default function StartPage() {
       provider: exam.asksEmployer && provider !== 'לא ידוע' ? provider : undefined,
     });
     activateExamTrack(examId);
-    nav(paywallEnabled() ? '/upgrade?next=/' : '/');
+    nav(paywallEnabled() ? '/upgrade?next=/app' : '/app');
   };
 
 

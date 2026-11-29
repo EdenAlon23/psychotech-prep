@@ -948,6 +948,10 @@ a.exam-card { text-decoration: none; }
   color: #e9d3a1;
 }
 .account-signin-btn { flex: none; }
+.app-header.is-landing .nav { margin-inline-start: auto; }
+.landing-how { max-width: 720px; margin-inline: auto; margin-top: 1.5rem; }
+.landing-how .tips { margin: 0.75rem 0 0; padding-inline-start: 1.25rem; }
+.landing-how .tips li { margin-bottom: 0.55rem; }
 
 /* ================= Conversion revamp 2026 ================= */
 .atmosphere-foil {

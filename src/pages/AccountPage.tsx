@@ -129,7 +129,7 @@ export default function AccountPage() {
           </Link>
         )}
         {user && getProfile() && plan === 'free' && paywallEnabled() && (
-          <Link className="btn btn-gold btn-lg mt" to="/upgrade?next=/">
+          <Link className="btn btn-gold btn-lg mt" to="/upgrade?next=/app">
             {t('המשך לבחירת מסלול ←', 'Continue to plan selection →')}
           </Link>
         )}

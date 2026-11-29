@@ -38,7 +38,7 @@ export default function ResultsPage() {
   }, [attempt, lang]);
 
   if (!attempt || !analysis) {
-    return <div className="card empty"><p>{t('התוצאה לא נמצאה.', 'Result not found.')}</p><Link className="btn" to="/">{t('לדף הבית', 'Back to home')}</Link></div>;
+    return <div className="card empty"><p>{t('התוצאה לא נמצאה.', 'Result not found.')}</p><Link className="btn" to="/app">{t('לדף הבית', 'Back to home')}</Link></div>;
   }
 
   const score = attemptScore(attempt);

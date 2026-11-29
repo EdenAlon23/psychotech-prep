@@ -11,6 +11,7 @@ export default function StickyUpgradeBar() {
   if (
     loc.pathname.startsWith('/upgrade')
     || loc.pathname.startsWith('/start')
+    || loc.pathname === '/'
     || loc.pathname.startsWith('/account')
   ) return null;
 

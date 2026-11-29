@@ -214,7 +214,7 @@ export default function QuizPage() {
     return (
       <div className="card empty">
         <p>{t('אין תרגול פעיל.', 'No active practice.')}</p>
-        <Link className="btn" to="/">{t('חזרה לדף הבית', 'Back to home')}</Link>
+        <Link className="btn" to="/app">{t('חזרה לדף הבית', 'Back to home')}</Link>
       </div>
     );
   }
