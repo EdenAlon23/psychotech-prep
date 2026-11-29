@@ -66,7 +66,9 @@ const OPPOSITION_MED: WordPair[] = [
 const OPPOSITION_HARD: WordPair[] = [
   ['אופטימיות', 'פסימיות'], ['קונצנזוס', 'מחלוקת'], ['התמדה', 'יוותרות'], ['מורכבות', 'פישוט'],
   ['שקט', 'מהומה'], ['יציבות', 'חוסר ודאות'], ['חריפות', 'עמעום'], ['הכללה', 'התמקדות'], ['סובלנות', 'דחייה'],
-  ['תיאוריה', 'יישום'],
+  ['תיאוריה', 'יישום'], ['אבסטרקטי', 'קונקרטי'], ['אובייקטיבי', 'סובייקטיבי'], ['אינדוקציה', 'דדוקציה'],
+  ['מוניזם', 'דואליזם'], ['סטטי', 'דינמי'], ['אחיד', 'מגוון'], ['שמרני', 'מהפכני'], ['מקומי', 'גלובלי'],
+  ['זמני', 'נצחי'], ['יחסי', 'מוחלט'], ['פנימי', 'חיצוני'], ['ראשוני', 'משני'], ['ישיר', 'עקיף'],
 ];
 
 const SYNONYM: WordPair[] = [
@@ -130,7 +132,7 @@ const EXTRA_HARD: TextItem[] = [
 const blocks: { subtype: string; items: TextItem[] }[] = [
   { subtype: 'ניגוד', items: [...combinatorial(OPPOSITION_EASY, OPPOSITION_EASY, OPPOSITION_MED, 'ניגודים (הפכים).', 1, 130)] },
   { subtype: 'ניגוד', items: [...combinatorial(OPPOSITION_MED, OPPOSITION_MED, OPPOSITION_EASY, 'ניגודים או פעולות הפוכות.', 2, 130)] },
-  { subtype: 'ניגוד', items: [...combinatorial(OPPOSITION_HARD, OPPOSITION_HARD, OPPOSITION_MED, 'ניגודים מופשטים או מורכבים.', 3, 150)] },
+  { subtype: 'ניגוד', items: [...combinatorial(OPPOSITION_HARD, OPPOSITION_HARD, OPPOSITION_MED, 'ניגודים מופשטים או מורכבים.', 3, 220)] },
   { subtype: 'נרדפות', items: [...combinatorial(SYNONYM, SYNONYM, OPPOSITION_EASY, 'מילים או פעלים בעלי משמעות קרובה.', 1, 120)] },
   { subtype: 'חלק-שלם', items: [...combinatorial(PART_WHOLE, PART_WHOLE, TOOL_ACTION, 'רכיב בתוך שלם.', 1, 120)] },
   { subtype: 'חלק-שלם', items: [...combinatorial(PART_WHOLE, PART_WHOLE, TYPE_INSTANCE, 'יחידה בתוך מבנה גדול יותר.', 2, 120)] },

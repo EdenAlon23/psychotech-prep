@@ -12,13 +12,16 @@ interface MathSpec {
   unit?: string;
 }
 
-const NAMES = ['דני', 'מיכל', 'יוסי', 'נועה', 'אבי', 'שירה', 'רון', 'טל', 'עומר', 'הדס'];
+const NAMES = [
+  'דני', 'מיכל', 'יוסי', 'נועה', 'אבי', 'שירה', 'רון', 'טל', 'עומר', 'הדס',
+  'ליאור', 'מאיה', 'אלון', 'יעל', 'גיל', 'ניר', 'דנה', 'אריאל', 'רונית', 'איתן',
+];
 
 const templates: ((rng: Rng) => MathSpec)[] = [
   // Percent of a number
   (rng) => {
-    const p = pick(rng, [10, 15, 20, 25, 30, 40, 75]);
-    const base = pick(rng, [80, 120, 160, 200, 240, 360, 400, 600]);
+    const p = pick(rng, [5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75]);
+    const base = pick(rng, [40, 60, 80, 100, 120, 150, 160, 180, 200, 240, 250, 300, 360, 400, 480, 500, 600, 720, 800]);
     const answer = (p * base) / 100;
     return {
       subtype: 'אחוזים', difficulty: 1, answer,
@@ -29,8 +32,8 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Price after discount
   (rng) => {
-    const price = pick(rng, [80, 120, 150, 200, 240, 300, 450]);
-    const p = pick(rng, [10, 20, 25, 30, 40, 50]);
+    const price = pick(rng, [60, 80, 90, 120, 150, 180, 200, 240, 270, 300, 350, 400, 450, 500, 600]);
+    const p = pick(rng, [5, 10, 15, 20, 25, 30, 35, 40, 50]);
     const answer = price * (1 - p / 100);
     return {
       subtype: 'אחוזים', difficulty: 2, answer,
@@ -41,8 +44,8 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Increase then decrease – classic trap
   (rng) => {
-    const p = pick(rng, [10, 20, 50]);
-    const base = pick(rng, [100, 200, 400]);
+    const p = pick(rng, [10, 15, 20, 25, 30, 40, 50]);
+    const base = pick(rng, [80, 100, 120, 160, 200, 250, 300, 400, 500]);
     const answer = base * (1 + p / 100) * (1 - p / 100);
     return {
       subtype: 'אחוזים', difficulty: 3, answer,
@@ -51,10 +54,23 @@ const templates: ((rng: Rng) => MathSpec)[] = [
       spread: [base - answer, (base - answer) * 2, -(base - answer), base * 0.1],
     };
   },
+  // Successive different percents
+  (rng) => {
+    const up = pick(rng, [10, 20, 25]);
+    const down = pick(rng, [10, 20, 25].filter((x) => x !== up));
+    const base = pick(rng, [100, 200, 400, 500]);
+    const answer = base * (1 + up / 100) * (1 - down / 100);
+    return {
+      subtype: 'אחוזים', difficulty: 3, answer,
+      prompt: `מחיר היה ${base} ש"ח. הוא עלה ב-${up}% ואז ירד ב-${down}%. מה המחיר הסופי?`,
+      explanation: `${base} × ${1 + up / 100} × ${1 - down / 100} = ${answer}.`,
+      spread: [base - answer, 10, -10, base * (up - down) / 100 - (answer - base)],
+    };
+  },
   // Speed-distance-time
   (rng) => {
-    const v = pick(rng, [40, 50, 60, 80, 90, 120]);
-    const t = pick(rng, [1.5, 2, 2.5, 3, 4]);
+    const v = pick(rng, [30, 40, 45, 50, 60, 72, 80, 90, 100, 120, 150]);
+    const t = pick(rng, [1, 1.5, 2, 2.5, 3, 3.5, 4, 5]);
     const d = v * t;
     return {
       subtype: 'דרך-מהירות-זמן', difficulty: 2, answer: t,
@@ -63,9 +79,21 @@ const templates: ((rng: Rng) => MathSpec)[] = [
       spread: [0.5, -0.5, 1, -1, 1.5],
     };
   },
+  // Distance from speed and time
+  (rng) => {
+    const v = pick(rng, [40, 50, 60, 70, 80, 90, 100, 120]);
+    const t = pick(rng, [1.5, 2, 2.5, 3, 4, 5]);
+    const answer = v * t;
+    return {
+      subtype: 'דרך-מהירות-זמן', difficulty: 1, answer,
+      prompt: `רכב נוסע במהירות ${v} קמ"ש במשך ${t} שעות. איזה מרחק (בק"מ) עבר?`,
+      explanation: `דרך = מהירות × זמן = ${v} × ${t} = ${answer}.`,
+      spread: [v - answer, t * 10, -v, 20],
+    };
+  },
   // Average speed round trip
   (rng) => {
-    const [v1, v2] = pick(rng, [[30, 60], [40, 60], [60, 120], [20, 30]] as const);
+    const [v1, v2] = pick(rng, [[30, 60], [40, 60], [40, 80], [50, 75], [60, 90], [60, 120], [20, 30], [25, 50]] as const);
     const answer = (2 * v1 * v2) / (v1 + v2);
     return {
       subtype: 'דרך-מהירות-זמן', difficulty: 3, answer,
@@ -76,7 +104,7 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Joint work
   (rng) => {
-    const [a, b] = pick(rng, [[3, 6], [4, 12], [6, 12], [10, 15], [12, 24], [6, 3]] as const);
+    const [a, b] = pick(rng, [[2, 6], [3, 6], [3, 9], [4, 12], [5, 20], [6, 12], [8, 24], [10, 15], [12, 24], [6, 3]] as const);
     const answer = (a * b) / (a + b);
     return {
       subtype: 'הספק עבודה', difficulty: 3, answer,
@@ -87,11 +115,11 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Ratio sharing
   (rng) => {
-    const [r1, r2] = pick(rng, [[2, 3], [3, 5], [1, 4], [3, 7], [2, 5]] as const);
-    const unit = pick(rng, [20, 30, 40, 50, 60]);
+    const [r1, r2] = pick(rng, [[1, 2], [1, 3], [2, 3], [2, 5], [3, 4], [3, 5], [3, 7], [4, 5], [1, 4], [5, 7]] as const);
+    const unit = pick(rng, [10, 15, 20, 25, 30, 40, 50, 60, 75]);
     const total = (r1 + r2) * unit;
     const answer = r2 * unit;
-    const [n1, n2] = [pick(rng, NAMES.slice(0, 5)), pick(rng, NAMES.slice(5))];
+    const [n1, n2] = [pick(rng, NAMES.slice(0, 10)), pick(rng, NAMES.slice(10))];
     return {
       subtype: 'יחס ופרופורציה', difficulty: 2, answer,
       prompt: `${n1} ו${n2} חילקו ביניהם ${total} ש"ח ביחס של ${r1}:${r2}. כמה קיבל/ה ${n2}?`,
@@ -101,10 +129,10 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Proportion (unit rate)
   (rng) => {
-    const workers = pick(rng, [3, 4, 5, 6]);
-    const days = pick(rng, [4, 6, 8, 10, 12]);
-    const newWorkers = pick(rng, [2, 3, 8, 10, 12].filter((w) => (workers * days) % w === 0 && w !== workers));
-    const nw = newWorkers ?? workers * 2;
+    const workers = pick(rng, [2, 3, 4, 5, 6, 8, 9]);
+    const days = pick(rng, [3, 4, 5, 6, 8, 9, 10, 12, 15]);
+    const candidates = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18].filter((w) => (workers * days) % w === 0 && w !== workers);
+    const nw = pick(rng, candidates.length ? candidates : [workers * 2]);
     const answer = (workers * days) / nw;
     return {
       subtype: 'יחס ופרופורציה', difficulty: 2, answer,
@@ -115,9 +143,9 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Missing value for average
   (rng) => {
-    const n = pick(rng, [3, 4]);
-    const target = pick(rng, [70, 75, 80, 85, 90]);
-    const known = Array.from({ length: n }, () => randInt(rng, target - 15, target + 10));
+    const n = pick(rng, [3, 4, 5]);
+    const target = pick(rng, [60, 65, 70, 75, 80, 85, 90, 92]);
+    const known = Array.from({ length: n }, () => randInt(rng, Math.max(40, target - 20), Math.min(100, target + 15)));
     const answer = target * (n + 1) - known.reduce((s, x) => s + x, 0);
     return {
       subtype: 'ממוצעים', difficulty: 2, answer,
@@ -128,9 +156,9 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Ages
   (rng) => {
-    const childAge = randInt(rng, 4, 12);
-    const k = pick(rng, [3, 4]);
-    const years = pick(rng, [2, 4, 5, 6]);
+    const childAge = randInt(rng, 3, 14);
+    const k = pick(rng, [2, 3, 4, 5]);
+    const years = pick(rng, [2, 3, 4, 5, 6, 8]);
     const parentNow = childAge * k;
     const answer = parentNow + years;
     return {
@@ -142,8 +170,20 @@ const templates: ((rng: Rng) => MathSpec)[] = [
   },
   // Fractions of a group
   (rng) => {
-    const total = pick(rng, [24, 36, 40, 48, 60, 72]);
-    const [num, den] = pick(rng, [[1, 3], [1, 4], [2, 3], [3, 4], [1, 2]] as const);
+    const total = pick(rng, [18, 24, 30, 36, 40, 42, 48, 54, 60, 72, 80, 90]);
+    const [num, den] = pick(rng, [[1, 3], [1, 4], [1, 5], [1, 6], [2, 3], [2, 5], [3, 4], [3, 5], [1, 2]] as const);
+    if ((total * num) % den !== 0) {
+      const safeTotal = den * pick(rng, [6, 8, 10, 12]);
+      const firstGroup = (safeTotal * num) / den;
+      const rest = safeTotal - firstGroup;
+      const halfRest = rest / 2;
+      return {
+        subtype: 'שברים', difficulty: 2, answer: halfRest,
+        prompt: `בכיתה ${safeTotal} תלמידים. ${num}/${den} מהם משחקים כדורגל, ומחצית מהנותרים משחקים כדורסל. כמה משחקים כדורסל?`,
+        explanation: `כדורגל: ${safeTotal}×${num}/${den} = ${firstGroup}. נותרו ${rest}, ומחציתם: ${halfRest}.`,
+        spread: [firstGroup - halfRest, rest - halfRest, safeTotal / 2 - halfRest, 2],
+      };
+    }
     const firstGroup = (total * num) / den;
     const rest = total - firstGroup;
     const halfRest = rest / 2;
@@ -154,18 +194,60 @@ const templates: ((rng: Rng) => MathSpec)[] = [
       spread: [firstGroup - halfRest, rest - halfRest, total / 2 - halfRest, 2],
     };
   },
+  // Simple interest
+  (rng) => {
+    const principal = pick(rng, [1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000]);
+    const rate = pick(rng, [4, 5, 6, 8, 10, 12]);
+    const years = pick(rng, [2, 3, 4, 5]);
+    const answer = (principal * rate * years) / 100;
+    return {
+      subtype: 'ריבית', difficulty: 2, answer,
+      prompt: `הופקדו ${principal} ש"ח בריבית שנתית פשוטה של ${rate}% למשך ${years} שנים. כמה ריבית (בש"ח) תצטבר?`,
+      explanation: `ריבית פשוטה = קרן × אחוז × שנים = ${principal}×${rate}/100×${years} = ${answer}.`,
+      spread: [principal * rate / 100 - answer, 50, -50, answer / 2],
+    };
+  },
+  // Perimeter / area rectangle
+  (rng) => {
+    const w = randInt(rng, 3, 20);
+    const h = randInt(rng, 3, 20);
+    const wantArea = rng() < 0.5;
+    const answer = wantArea ? w * h : 2 * (w + h);
+    return {
+      subtype: 'גאומטריה', difficulty: 1, answer,
+      prompt: wantArea
+        ? `מלבן באורך ${w} וברוחב ${h}. מה שטחו?`
+        : `מלבן באורך ${w} וברוחב ${h}. מה היקפו?`,
+      explanation: wantArea
+        ? `שטח = אורך × רוחב = ${w}×${h} = ${answer}.`
+        : `היקף = 2×(אורך+רוחב) = 2×(${w}+${h}) = ${answer}.`,
+      spread: [w + h - answer, w * 2 - answer, 2, -2],
+    };
+  },
   // Arithmetic fluency – order of operations
   (rng) => {
-    const a = randInt(rng, 2, 9);
-    const b = randInt(rng, 2, 9);
-    const c = randInt(rng, 2, 9);
-    const d = randInt(rng, 10, 40);
+    const a = randInt(rng, 2, 12);
+    const b = randInt(rng, 2, 12);
+    const c = randInt(rng, 2, 12);
+    const d = randInt(rng, 5, 80);
     const answer = d + a * b - c;
     return {
       subtype: 'סדר פעולות', difficulty: 1, answer,
       prompt: `חשב: ${d} + ${a} × ${b} − ${c} = ?`,
       explanation: `כפל לפני חיבור וחיסור: ${a}×${b} = ${a * b}; ${d} + ${a * b} − ${c} = ${answer}.`,
       spread: [(d + a) * b - c - answer, 2, -2, 10],
+    };
+  },
+  // Division fluency
+  (rng) => {
+    const b = randInt(rng, 3, 15);
+    const q = randInt(rng, 4, 25);
+    const a = b * q;
+    return {
+      subtype: 'סדר פעולות', difficulty: 1, answer: q,
+      prompt: `חשב: ${a} ÷ ${b} = ?`,
+      explanation: `${a} ÷ ${b} = ${q}.`,
+      spread: [1, -1, 2, b - q],
     };
   },
 ];
