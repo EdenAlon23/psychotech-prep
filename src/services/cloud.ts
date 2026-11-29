@@ -58,16 +58,21 @@ export function getCachedAdsAllowed(): boolean | null {
 }
 
 async function json<T>(input: RequestInfo, init?: RequestInit): Promise<T | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4000);
   try {
     const res = await fetch(input, {
+      ...init,
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-      ...init,
+      signal: ctrl.signal,
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

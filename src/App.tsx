@@ -5,7 +5,6 @@ import AccountMenu from './components/AccountMenu';
 import { DEVELOPER } from './components/DeveloperCard';
 import AdSlot from './components/AdSlot';
 import ExamSwitcher from './components/ExamSwitcher';
-import FunnelGate from './components/FunnelGate';
 import PremiumGate from './components/PremiumGate';
 import StickyUpgradeBar from './components/StickyUpgradeBar';
 import { Atmosphere } from './components/VisualMotif';
@@ -87,20 +86,20 @@ export default function App() {
           <PageTransition>
           <Routes>
             <Route path="/start" element={<StartPage />} />
-            <Route path="/" element={<FunnelGate require="exam"><HomePage /></FunnelGate>} />
-            <Route path="/practice" element={<FunnelGate><PracticePage /></FunnelGate>} />
-            <Route path="/simulations" element={<FunnelGate><SimulationsPage /></FunnelGate>} />
-            <Route path="/quiz" element={<FunnelGate><QuizPage /></FunnelGate>} />
-            <Route path="/results/:id" element={<FunnelGate require="exam"><ResultsPage /></FunnelGate>} />
-            <Route path="/analytics" element={<FunnelGate require="exam"><AnalyticsPage /></FunnelGate>} />
-            <Route path="/mistakes" element={<FunnelGate><MistakesPage /></FunnelGate>} />
-            <Route path="/interview" element={<FunnelGate><PremiumGate feature="interview_coach" title="הכנה לראיון"><InterviewPage /></PremiumGate></FunnelGate>} />
-            <Route path="/personality" element={<FunnelGate><PremiumGate feature="personality_analysis" title="שאלון אישיות"><PersonalityPage /></PremiumGate></FunnelGate>} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/practice" element={<PracticePage />} />
+            <Route path="/simulations" element={<SimulationsPage />} />
+            <Route path="/quiz" element={<QuizPage />} />
+            <Route path="/results/:id" element={<ResultsPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/mistakes" element={<MistakesPage />} />
+            <Route path="/interview" element={<PremiumGate feature="interview_coach" title="הכנה לראיון"><InterviewPage /></PremiumGate>} />
+            <Route path="/personality" element={<PremiumGate feature="personality_analysis" title="שאלון אישיות"><PersonalityPage /></PremiumGate>} />
             <Route path="/guide" element={<GuidePage />} />
-            <Route path="/vocab" element={<FunnelGate><VocabPage /></FunnelGate>} />
-            <Route path="/settings" element={<FunnelGate require="login"><SettingsPage /></FunnelGate>} />
+            <Route path="/vocab" element={<VocabPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/account" element={<AccountPage />} />
-            <Route path="/upgrade" element={<FunnelGate require="exam"><UpgradePage /></FunnelGate>} />
+            <Route path="/upgrade" element={<UpgradePage />} />
             <Route path="/exams" element={<ExamsIndexPage />} />
             <Route path="/exams/:id" element={<ExamPage />} />
             <Route path="*" element={<div className="card empty"><p>{t('הדף לא נמצא', 'Page not found')}</p><Link className="btn" to="/">{t('לדף הבית', 'Back to home')}</Link></div>} />
