@@ -1,8 +1,10 @@
-﻿import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { HeroMotif } from '../components/VisualMotif';
 import { EXAMS, isExamId, type ExamId } from '../data/exams';
+import { getCachedCloudUser } from '../services/cloud';
 import { activateExamTrack, addExamTrack, updateExamTrack } from '../services/examTracks';
+import { paywallEnabled } from '../services/entitlements';
 import { examById, getProfile } from '../services/profile';
 
 const PROVIDERS = ['לא ידוע', 'אדם מילוא', 'מכון הדס', 'ענבל', 'המכון לניהול', 'נובה', 'מכון מלם', 'גיוון', 'אחר'];
@@ -51,8 +53,22 @@ export default function StartPage() {
       provider: exam.asksEmployer && provider !== 'לא ידוע' ? provider : undefined,
     });
     activateExamTrack(examId);
-    nav('/');
+    nav(paywallEnabled() ? '/upgrade?next=/' : '/');
   };
+
+
+  const signedIn = Boolean(getCachedCloudUser());
+  const begin = () => {
+    if (!signedIn) {
+      nav('/account?next=/start');
+      return;
+    }
+    setStep(0);
+  };
+
+  if (step >= 0 && !signedIn) {
+    return <Navigate to="/account?next=/start" replace />;
+  }
 
   return (
     <div className="onboard" dir={step > 0 && en ? 'ltr' : undefined} lang={step > 0 && en ? 'en' : undefined}>
@@ -73,9 +89,15 @@ export default function StartPage() {
               סימולציות בתנאי אמת. תרגול שמזהה חולשות. תוכנית יומית שלא משאירה מקום לספק —
               כדי שתגיעו ליום המבחן רגועים, חדים, ובטוחים בעצמכם.
             </p>
+            <ol className="funnel-steps proof-strip" aria-label="איך מתחילים">
+              <li>1. התחברות</li>
+              <li>2. בחירת מבחן</li>
+              <li>3. בחירת מסלול</li>
+              <li>4. תרגול</li>
+            </ol>
             <div className="row mt landing-cta">
-              <button type="button" className="btn btn-lg btn-gold" onClick={() => setStep(0)}>
-                מתחילים בחינם ✦
+              <button type="button" className="btn btn-lg btn-gold" onClick={begin}>
+                {signedIn ? 'בחירת מבחן ✦' : 'התחברות והתחלה ✦'}
               </button>
               <Link className="btn btn-lg btn-ghost-light" to="/account">
                 התחברות / הרשמה
