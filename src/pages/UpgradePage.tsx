@@ -177,7 +177,7 @@ export default function UpgradePage() {
       />
       <section className="upgrade-hero upgrade-hero-photo rise">
         <div className="upgrade-hero-media" aria-hidden>
-          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`} alt="רקע פרימיום להכנת מבחנים" />
+          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="רקע פרימיום להכנת מבחנים" />
           <span className="landing-hero-veil" />
         </div>
         <div className="upgrade-hero-copy">
