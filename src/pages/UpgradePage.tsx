@@ -11,6 +11,7 @@ import {
   type PricingSku,
 } from '../data/pricing';
 import type { FeatureKey } from '../models/plan';
+import PageMeta from '../components/PageMeta';
 import { HeroMotif } from '../components/VisualMotif';
 import { getCachedCloudUser } from '../services/cloud';
 import { getEnergyBalance, energyUnlimited } from '../services/energy';
@@ -166,9 +167,17 @@ export default function UpgradePage() {
 
   return (
     <div className="stack upgrade-page">
+      <PageMeta
+        title={t('מסלולים ומחירים', 'Plans & pricing')}
+        description={t(
+          'Plus, Pro, אנרגיה וארגונים — בחרו מסלול שמתאים להכנה שלכם.',
+          'Plus, Pro, energy packs, and orgs — pick a plan that fits your prep.',
+        )}
+        path="/upgrade"
+      />
       <section className="upgrade-hero upgrade-hero-photo rise">
         <div className="upgrade-hero-media" aria-hidden>
-          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="" />
+          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`} alt="רקע פרימיום להכנת מבחנים" />
           <span className="landing-hero-veil" />
         </div>
         <div className="upgrade-hero-copy">

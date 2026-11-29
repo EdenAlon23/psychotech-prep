@@ -16,6 +16,8 @@ import {
 interface Body {
   email?: string;
   password?: string;
+  /** Honeypot — must stay empty. */
+  website?: string;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -26,9 +28,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requireDb(res)) return;
 
   const body = readJson<Body>(req);
+  if (body.website && String(body.website).trim()) {
+    sendJson(res, 400, { error: "בקשה נחסמה" });
+    return;
+  }
   const email = body.email?.trim().toLowerCase();
   const password = body.password ?? "";
-  if (!email || password.length < 6) {
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
     sendJson(res, 400, { error: "נתונים לא תקינים" });
     return;
   }

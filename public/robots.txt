@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /quiz
+Disallow: /results/
+
+Sitemap: https://psychotech-prep.vercel.app/sitemap.xml

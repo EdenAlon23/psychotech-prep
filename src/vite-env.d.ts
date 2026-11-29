@@ -33,6 +33,7 @@ interface ImportMetaEnv {
   readonly VITE_PRICE_ORG_25?: string;
   readonly VITE_PRICE_ORG_50?: string;
   readonly VITE_ORG_CONTACT_EMAIL?: string;
+  readonly VITE_GA_MEASUREMENT_ID?: string;
   readonly VITE_ADSENSE_CLIENT?: string;
 }
 interface ImportMeta {
