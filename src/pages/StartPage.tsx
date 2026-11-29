@@ -75,7 +75,7 @@ export default function StartPage() {
       {step === -1 && (
         <section className="landing-hero page-enter" aria-label="PsychoTech Prep">
           <div className="landing-hero-media" aria-hidden>
-            <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="" />
+            <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`} alt="שולחן הכנה למבחן" />
             <span className="landing-hero-veil" />
           </div>
           <div className="landing-hero-copy rise">
@@ -99,13 +99,12 @@ export default function StartPage() {
               <button type="button" className="btn btn-lg btn-gold" onClick={begin}>
                 {signedIn ? 'בחירת מבחן ✦' : 'התחברות והתחלה ✦'}
               </button>
-              <Link className="btn btn-lg btn-ghost-light" to="/account">
-                התחברות / הרשמה
-              </Link>
-              <Link className="btn btn-lg btn-ghost-light" to="/upgrade">
-                לראות מסלולים
-              </Link>
             </div>
+            <p className="landing-secondary-links muted small">
+              <Link to="/upgrade">מסלולים</Link>
+              {' · '}
+              <Link to="/account">חשבון</Link>
+            </p>
             <ul className="proof-strip">
               <li>6 סוגי מבחנים</li>
               <li>100+ שאלות לכל רמת קושי</li>

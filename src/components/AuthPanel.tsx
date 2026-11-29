@@ -16,11 +16,11 @@ interface Props {
   user: CloudUser | null;
   onUserChange: (user: CloudUser | null) => void;
   onMessage?: (msg: string) => void;
-  /** Compact layout for settings; full for the account hub. */
   compact?: boolean;
-  /** Called after a successful login / register (before optional redirect). */
   onSuccess?: () => void;
 }
+
+const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 /** Email/password sign-in + register — shared by Account and Settings. */
 export default function AuthPanel({ user, onUserChange, onMessage, compact, onSuccess }: Props) {
@@ -29,17 +29,37 @@ export default function AuthPanel({ user, onUserChange, onMessage, compact, onSu
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [fieldError, setFieldError] = useState('');
   const [busy, setBusy] = useState(false);
   const settings = getSettings();
 
   const tell = (msg: string) => onMessage?.(msg);
 
   const submit = async () => {
+    setFieldError('');
+    if (honeypot.trim()) {
+      tell(t('לא ניתן להשלים את הבקשה', 'Could not complete the request'));
+      return;
+    }
+    if (!emailOk(email)) {
+      setFieldError(t('נא להזין אימייל תקין', 'Enter a valid email'));
+      return;
+    }
+    if (password.length < 6) {
+      setFieldError(t('הסיסמה חייבת להכיל לפחות 6 תווים', 'Password must be at least 6 characters'));
+      return;
+    }
+    if (mode === 'register' && displayName.trim().length > 80) {
+      setFieldError(t('שם התצוגה ארוך מדי', 'Display name is too long'));
+      return;
+    }
+
     setBusy(true);
     const result =
       mode === 'login'
-        ? await cloudLogin(email, password)
-        : await cloudRegister(email, password, displayName || settings.name || 'לומד');
+        ? await cloudLogin(email, password, honeypot)
+        : await cloudRegister(email, password, displayName || settings.name || 'לומד', honeypot);
     setBusy(false);
     if (!result.ok) {
       tell(result.error);
@@ -101,7 +121,15 @@ export default function AuthPanel({ user, onUserChange, onMessage, compact, onSu
   }
 
   return (
-    <div className={`auth-panel${compact ? ' is-compact' : ''}`} id="auth">
+    <form
+      className={`auth-panel${compact ? ' is-compact' : ''}`}
+      id="auth"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+      noValidate
+    >
       {!compact && (
         <p className="muted">
           {t(
@@ -119,25 +147,27 @@ export default function AuthPanel({ user, onUserChange, onMessage, compact, onSu
         </p>
       )}
       <div className="auth-tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'login'}
-          className={mode === 'login' ? 'active' : ''}
-          onClick={() => setMode('login')}
-        >
+        <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
           {t('התחברות', 'Sign in')}
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'register'}
-          className={mode === 'register' ? 'active' : ''}
-          onClick={() => setMode('register')}
-        >
+        <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>
           {t('הרשמה', 'Register')}
         </button>
       </div>
+
+      {/* Honeypot — hidden from humans, bots often fill it */}
+      <label className="hp-field" htmlFor="auth-website" aria-hidden="true">
+        Website
+        <input
+          id="auth-website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </label>
+
       {mode === 'register' && (
         <>
           <label className="field-label" htmlFor="auth-displayName">{t('שם לתצוגה', 'Display name')}</label>
@@ -147,6 +177,7 @@ export default function AuthPanel({ user, onUserChange, onMessage, compact, onSu
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             autoComplete="nickname"
+            maxLength={80}
           />
         </>
       )}
@@ -157,7 +188,9 @@ export default function AuthPanel({ user, onUserChange, onMessage, compact, onSu
         id="auth-email"
         className="input"
         type="email"
+        inputMode="email"
         autoComplete="email"
+        required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
@@ -169,21 +202,18 @@ export default function AuthPanel({ user, onUserChange, onMessage, compact, onSu
         className="input"
         type="password"
         autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+        required
+        minLength={6}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        minLength={6}
       />
       <p className="muted small" style={{ marginTop: '0.35rem' }}>
         {t('לפחות 6 תווים', 'At least 6 characters')}
       </p>
-      <button
-        className="btn btn-gold mt btn-lg"
-        disabled={busy || !email || password.length < 6}
-        type="button"
-        onClick={() => void submit()}
-      >
+      {fieldError && <p className="chip bad mt" role="alert">{fieldError}</p>}
+      <button className="btn btn-gold mt btn-lg" disabled={busy} type="submit">
         {busy ? '…' : mode === 'login' ? t('התחברות', 'Sign in') : t('יצירת חשבון', 'Create account')}
       </button>
-    </div>
+    </form>
   );
 }

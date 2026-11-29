@@ -99,13 +99,17 @@ export async function refreshCloudSession(examId: ExamId = currentExam().id): Pr
   return data;
 }
 
-export async function cloudLogin(email: string, password: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function cloudLogin(
+  email: string,
+  password: string,
+  website = '',
+): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const res = await fetch(API.login, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, website }),
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) return { ok: false, error: data.error ?? 'ההתחברות נכשלה' };
@@ -121,13 +125,14 @@ export async function cloudRegister(
   email: string,
   password: string,
   displayName: string,
+  website = '',
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const res = await fetch(API.register, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, displayName }),
+      body: JSON.stringify({ email, password, displayName, website }),
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) return { ok: false, error: data.error ?? 'ההרשמה נכשלה' };

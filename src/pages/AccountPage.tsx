@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AuthPanel from '../components/AuthPanel';
+import PageMeta from '../components/PageMeta';
 import { EXAM_BY_ID, EXAMS } from '../data/exams';
 import { attemptScore, estimatedLevel, sectionStats } from '../services/analytics';
 import {
@@ -63,6 +64,14 @@ export default function AccountPage() {
 
   return (
     <div className="stack settings-hub" style={{ maxWidth: 860 }}>
+      <PageMeta
+        title={t('חשבון', 'Account')}
+        description={t(
+          'התחברות, ניהול מבחנים והתקדמות בענן ב־PsychoTech Prep.',
+          'Sign in, manage exams, and sync progress in PsychoTech Prep.',
+        )}
+        path="/account"
+      />
       <section className="account-hero rise">
         <div className="account-hero-main">
           <span className="account-hero-avatar" aria-hidden>{user ? initial : '✦'}</span>

@@ -27,7 +27,7 @@ export default function UpgradeNudge() {
   return (
     <section className="card upgrade-nudge upgrade-nudge-luxe rise">
       <div className="upgrade-nudge-media" aria-hidden>
-        <img src={`${import.meta.env.BASE_URL}imagery/gold-standard-seal.jpg`} alt="" />
+        <img src={`${import.meta.env.BASE_URL}imagery/gold-standard-seal.min.jpg`} alt="חותם הסטנדרט הזהב" />
       </div>
       <div className="row spread upgrade-nudge-body">
         <div>

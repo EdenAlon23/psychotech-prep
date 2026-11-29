@@ -1,21 +1,39 @@
 import { Link } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import { HeroMotif } from '../components/VisualMotif';
 import { getCachedCloudUser } from '../services/cloud';
 import { funnelPath, resolveFunnel } from '../services/funnel';
 import { getProfile } from '../services/profile';
 
-/** Public marketing home at `/` — explanations, login, then continue into the app. */
+/** Public marketing home at `/` — one primary CTA in the first viewport. */
 export default function LandingPage() {
   const signedIn = Boolean(getCachedCloudUser());
   const hasExam = Boolean(getProfile());
   const continueTo = signedIn ? funnelPath(resolveFunnel(), '/app') : '/account?next=/start';
+  const primaryLabel = signedIn
+    ? hasExam
+      ? 'המשך לתוכנית ✦'
+      : 'בחירת מבחן ✦'
+    : 'התחברות והתחלה ✦';
 
   return (
     <div className="onboard landing-page">
+      <PageMeta
+        title="PsychoTech Prep · הסטנדרט הזהב להכנה למבחן"
+        description="סימולציות בתנאי אמת, תרגול שמזהה חולשות ותוכנית יומית. מתחילים בחינם."
+        path="/"
+      />
       <section className="landing-hero page-enter" aria-label="PsychoTech Prep">
-        <div className="landing-hero-media" aria-hidden>
-          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="" />
-          <span className="landing-hero-veil" />
+        <div className="landing-hero-media">
+          <img
+            src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`}
+            alt="שולחן הכנה למבחן עם מחברת, עט ושעון — אווירת תרגול ממוקדת"
+            width={1600}
+            height={900}
+            decoding="async"
+            fetchPriority="high"
+          />
+          <span className="landing-hero-veil" aria-hidden />
         </div>
         <div className="landing-hero-copy rise">
           <p className="hero-eyebrow gold-shimmer">✦ PsychoTech Prep</p>
@@ -28,29 +46,16 @@ export default function LandingPage() {
             סימולציות בתנאי אמת. תרגול שמזהה חולשות. תוכנית יומית שלא משאירה מקום לספק —
             כדי שתגיעו ליום המבחן רגועים, חדים, ובטוחים בעצמכם.
           </p>
-          <ol className="funnel-steps proof-strip" aria-label="איך מתחילים">
-            <li>1. התחברות</li>
-            <li>2. בחירת מבחן</li>
-            <li>3. בחירת מסלול</li>
-            <li>4. תרגול</li>
-          </ol>
           <div className="row mt landing-cta">
             <Link className="btn btn-lg btn-gold" to={continueTo}>
-              {signedIn
-                ? hasExam
-                  ? 'המשך לתוכנית ✦'
-                  : 'בחירת מבחן ✦'
-                : 'התחברות והתחלה ✦'}
-            </Link>
-            {!signedIn && (
-              <Link className="btn btn-lg btn-ghost-light" to="/account?next=/start">
-                יש לי חשבון
-              </Link>
-            )}
-            <Link className="btn btn-lg btn-ghost-light" to="/upgrade">
-              לראות מסלולים
+              {primaryLabel}
             </Link>
           </div>
+          <p className="landing-secondary-links muted small">
+            <Link to="/upgrade">מסלולים</Link>
+            {' · '}
+            <Link to="/privacy">פרטיות</Link>
+          </p>
           <ul className="proof-strip">
             <li>6 סוגי מבחנים</li>
             <li>100+ שאלות לכל רמת קושי</li>
@@ -77,9 +82,6 @@ export default function LandingPage() {
           <p className="muted">
             סבב מיון נוסף עולה יקר יותר מכל מנוי שנתי. כאן משדרגים כשמרגישים את המומנטום.
           </p>
-          <Link className="btn btn-gold mt" to="/upgrade">
-            למסלולי Plus / Pro ←
-          </Link>
         </article>
       </section>
 
