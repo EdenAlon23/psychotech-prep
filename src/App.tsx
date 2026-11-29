@@ -6,6 +6,7 @@ import { DEVELOPER } from './components/DeveloperCard';
 import AdSlot from './components/AdSlot';
 import ExamSwitcher from './components/ExamSwitcher';
 import PremiumGate from './components/PremiumGate';
+import StickyUpgradeBar from './components/StickyUpgradeBar';
 import { Atmosphere } from './components/VisualMotif';
 import { refreshCloudSession } from './services/cloud';
 import { paywallEnabled } from './services/entitlements';
@@ -106,7 +107,9 @@ export default function App() {
           </PageTransition>
         </Suspense>
       </main>
+      <StickyUpgradeBar />
       <footer className="footer">
+        <p className="footer-brand">✦ PsychoTech<b>Prep</b> — {t('הסטנדרט הזהב להכנה למבחן', 'the gold standard in exam prep')}</p>
         {t('נוצר על ידי', 'Created by')} <a href={DEVELOPER.linkedin} target="_blank" rel="noopener noreferrer">{t(DEVELOPER.name, DEVELOPER.nameEn)}</a>
         {' · '}<Link to="/exams">{t('כל המבחנים', 'All exams')}</Link>
         {' · '}<Link to="/upgrade">{t('מסלולים', 'Plans')}</Link>

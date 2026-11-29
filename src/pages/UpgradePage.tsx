@@ -160,24 +160,45 @@ export default function UpgradePage() {
 
   return (
     <div className="stack upgrade-page">
-      <section className="upgrade-hero rise">
-        <div>
-          <p className="hero-eyebrow">✦ {t('הסטנדרט הזהב', 'The gold standard')}</p>
-          <h1 className="display">{t('השקיעו בהכנה — לא בעוד סבב מבחנים', 'Invest in prep — not another exam retake')}</h1>
+      <section className="upgrade-hero upgrade-hero-photo rise">
+        <div className="upgrade-hero-media" aria-hidden>
+          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="" />
+          <span className="landing-hero-veil" />
+        </div>
+        <div className="upgrade-hero-copy">
+          <p className="hero-eyebrow gold-shimmer">✦ {t('הסטנדרט הזהב', 'The gold standard')}</p>
+          <h1 className="display">
+            {t('השקיעו בהכנה — לא בעוד סבב מבחנים', 'Invest in prep — not another exam retake')}
+          </h1>
           <p className="lead">
             {t(
-              'סימולציות בלי הגבלה, בלי פרסומות, ותרגול שמזהה חולשות. מתחילים בחינם — כשמרגישים את המומנטום, Plus או Pro פותחים הכל.',
-              'Unlimited sims, no ads, and practice that finds weak spots. Start free — when you feel the momentum, Plus or Pro unlock everything.',
+              'סבב מיון חוזר עולה יותר מכל מנוי שנתי. כאן מקבלים סימולציות בלי הגבלה, בלי פרסומות, ותרגול שמזהה חולשות — עד שאתם מוכנים.',
+              'Another screening round costs more than any yearly plan. Here you get unlimited sims, no ads, and practice that finds weak spots — until you are ready.',
             )}
           </p>
           <ul className="proof-strip">
-            <li>{t('בלי התחייבות ארוכה', 'No long lock-in')}</li>
+            <li>{t('חודשי · שנתי · זמני · קבוע', 'Monthly · yearly · temporary · lifetime')}</li>
             <li>{t('חיסכון שנתי משמעותי', 'Meaningful yearly savings')}</li>
-            <li>{t('ארגונים בלי פרסומות', 'Orgs: always ad-free')}</li>
+            <li>{t(`מותאם ל${exam.nameShort}`, `Tuned for ${exam.nameShort}`)}</li>
           </ul>
+          <a className="btn btn-gold btn-lg mt" href="#plans">
+            {t('לבחירת מסלול ✦', 'Choose a plan ✦')}
+          </a>
         </div>
-        <HeroMotif variant="gold" />
+        <div className="upgrade-hero-seal float-breathe">
+          <HeroMotif variant="seal" />
+        </div>
       </section>
+
+      <blockquote className="quote-rail rise">
+        <p>
+          {t(
+            '״סוף סוף הכנה שמרגישה כמו המבחן האמיתי — לא עוד שאלונים אקראיים מהרשת.״',
+            '"Finally prep that feels like the real exam — not another random quiz online."',
+          )}
+        </p>
+        <cite>{t('סטנדרט הזהב · PsychoTech Prep', 'The gold standard · PsychoTech Prep')}</cite>
+      </blockquote>
 
       <div className="value-rail stagger">
         <div className="tile"><strong>6</strong><span>{t('סוגי מבחנים', 'exam types')}</span></div>
@@ -243,7 +264,7 @@ export default function UpgradePage() {
       </div>
 
       {tab === 'individual' && (
-        <section className="stack">
+        <section className="stack" id="plans">
           <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <button type="button" className={`chip${interval === 'month' ? ' selected' : ''}`} onClick={() => setIntervalBilling('month')}>
               {t('חודשי', 'Monthly')}

@@ -11,7 +11,6 @@ import type { QuizPlan } from '../models/attempt';
 import AdSlot from '../components/AdSlot';
 import { DeveloperCard } from '../components/DeveloperCard';
 import UpgradeNudge from '../components/UpgradeNudge';
-import { HeroMotif } from '../components/VisualMotif';
 import { sectionText, useT } from '../i18n';
 import { getEnergyBalance, energyUnlimited } from '../services/energy';
 import { paywallEnabled } from '../services/entitlements';
@@ -46,13 +45,21 @@ export default function HomePage() {
 
   return (
     <div className="stack">
-      {/* Hero */}
-      <section className="hero rise">
+      {/* Hero — one composition: brand + plan + scene */}
+      <section className="hero home-hero rise">
+        <div className="home-hero-bg" aria-hidden>
+          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="" />
+          <span className="home-hero-veil" />
+        </div>
         <span className="orb orb-a" /><span className="orb orb-b" />
         <div className="hero-grid">
-          <div>
-            <p className="hero-eyebrow">{exam.icon} {exam.name}</p>
-            <h1 className="display hero-title">{t('התוכנית שלך', 'Your study plan')}<br /><span className="gold-text">{t(`למבחן ${exam.nameShort}`, `for the ${exam.nameShort}`)}</span></h1>
+          <div className="hero-content">
+            <p className="hero-eyebrow gold-shimmer">{exam.icon} {exam.name}</p>
+            <h1 className="display hero-title">
+              {t('התוכנית שלך', 'Your study plan')}
+              <br />
+              <span className="gold-text">{t(`למבחן ${exam.nameShort}`, `for the ${exam.nameShort}`)}</span>
+            </h1>
             <p className="hero-sub">{exam.summary}</p>
             <ul className="proof-strip">
               <li>{t('מותאם אליך', 'Built for you')}</li>
@@ -60,15 +67,13 @@ export default function HomePage() {
               <li>{t('מעקב התקדמות', 'Progress tracking')}</li>
             </ul>
             <div className="row mt">
-              <button className="btn btn-gold btn-lg" onClick={() => start(examSimulationPlan(exam, attempts))}>{t('▶ סימולציה מלאה', '▶ Full practice test')}</button>
-              <button className="btn btn-ghost-light btn-lg" onClick={() => start(focusPlan(attempts))}>{t('🎯 תרגול ממוקד', '🎯 Focused practice')}</button>
-              <Link className="btn btn-ghost-light" to="/upgrade">{t('✦ מסלולים', '✦ Plans')}</Link>
+              <button type="button" className="btn btn-gold btn-lg" onClick={() => start(examSimulationPlan(exam, attempts))}>{t('▶ סימולציה מלאה', '▶ Full practice test')}</button>
+              <button type="button" className="btn btn-ghost-light btn-lg" onClick={() => start(focusPlan(attempts))}>{t('🎯 תרגול ממוקד', '🎯 Focused practice')}</button>
             </div>
           </div>
           <div className="hero-side stagger">
-            <HeroMotif variant="focus" />
             {plan.daysLeft !== null && plan.daysLeft >= 0 ? (
-              <div className="glass-tile"><span className="tile-num">{plan.daysLeft}</span><span className="tile-lbl">{t('ימים למבחן', 'days to the exam')}</span></div>
+              <div className="glass-tile pulse-border"><span className="tile-num">{plan.daysLeft}</span><span className="tile-lbl">{t('ימים למבחן', 'days to the exam')}</span></div>
             ) : (
               <Link to="/start" className="glass-tile"><span className="tile-num">📅</span><span className="tile-lbl">{t('הגדרת תאריך מבחן', 'Set your exam date')}</span></Link>
             )}
@@ -77,6 +82,10 @@ export default function HomePage() {
               <span className="tile-lbl">{estimate ? `${exam.score.label}${estimate.confidence === 'low' ? t(' · ראשונית', ' · early') : ''}` : t('הערכת ציון אחרי 10 שאלות', 'Score estimate after 10 questions')}</span>
               {profile.target && <span className="tile-sub">{t('יעד', 'Target')}: {profile.target}</span>}
             </div>
+            <Link className="glass-tile upgrade-glass" to="/upgrade">
+              <span className="tile-num">✦</span>
+              <span className="tile-lbl">{t('שדרוג לסטנדרט הזהב', 'Upgrade to the gold standard')}</span>
+            </Link>
           </div>
         </div>
         <div className="hero-credit"><DeveloperCard /></div>

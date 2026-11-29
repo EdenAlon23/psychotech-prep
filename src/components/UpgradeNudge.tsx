@@ -25,10 +25,14 @@ export default function UpgradeNudge() {
       );
 
   return (
-    <section className="card upgrade-nudge rise">
-      <div className="row spread">
+    <section className="card upgrade-nudge upgrade-nudge-luxe rise">
+      <div className="upgrade-nudge-media" aria-hidden>
+        <img src={`${import.meta.env.BASE_URL}imagery/gold-standard-seal.jpg`} alt="" />
+      </div>
+      <div className="row spread upgrade-nudge-body">
         <div>
-          <h2 className="display" style={{ margin: 0, fontSize: '1.2rem' }}>
+          <p className="hero-eyebrow" style={{ marginBottom: '0.35rem' }}>✦ {t('מומנטום', 'Momentum')}</p>
+          <h2 className="display" style={{ margin: 0, fontSize: '1.25rem' }}>
             {t('אתם במומנטום — אל תעצרו באמצע', "You're on a roll — don't stop mid-prep")}
           </h2>
           <p className="muted small" style={{ marginBottom: 0 }}>{copy}</p>
