@@ -5,8 +5,8 @@ import {
   parseCookie,
   verifySession,
   type SessionClaims,
-} from "./auth";
-import { isDatabaseConfigured } from "./db";
+} from "./auth.js";
+import { isDatabaseConfigured } from "./db.js";
 
 export function readJson<T>(req: VercelRequest): T {
   return req.body as T;

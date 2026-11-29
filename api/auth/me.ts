@@ -1,19 +1,19 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-import { sql } from "../../server/db";
+import { sql } from "../../server/db.js";
 import {
   PLAN_RANK,
   activePlanForExam,
   normalizePlanId,
   type DbEntitlement,
   type PlanId,
-} from "../../server/entitlements";
+} from "../../server/entitlements.js";
 import {
   methodNotAllowed,
   requireDb,
   requireSession,
   sendJson,
-} from "../../server/http";
+} from "../../server/http.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {

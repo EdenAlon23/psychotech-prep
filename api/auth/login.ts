@@ -4,14 +4,14 @@ import {
   sessionCookieHeader,
   signSession,
   verifyPassword,
-} from "../../server/auth";
-import { sql } from "../../server/db";
+} from "../../server/auth.js";
+import { sql } from "../../server/db.js";
 import {
   methodNotAllowed,
   readJson,
   requireDb,
   sendJson,
-} from "../../server/http";
+} from "../../server/http.js";
 
 interface Body {
   email?: string;
