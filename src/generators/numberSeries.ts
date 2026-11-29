@@ -16,24 +16,24 @@ const LEN = 6; // 5 shown + 1 to find
 const factories: SeriesFactory[] = [
   // Constant difference
   (rng) => {
-    const start = randInt(rng, 2, 60);
-    const d = pick(rng, [3, 4, 6, 7, 8, 9, 11, 12, 13, -4, -6, -7]);
-    const startAdj = d < 0 ? start + 80 : start;
+    const start = randInt(rng, 1, 120);
+    const d = pick(rng, [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, -3, -4, -5, -6, -7, -8, -9]);
+    const startAdj = d < 0 ? start + 100 : start;
     const terms = Array.from({ length: LEN }, (_, i) => startAdj + i * d);
     return { subtype: 'הפרש קבוע', terms, difficulty: 1, explanation: `בכל צעד ${d > 0 ? 'מוסיפים' : 'מחסירים'} ${Math.abs(d)}.` };
   },
   // Geometric
   (rng) => {
-    const r = pick(rng, [2, 3]);
-    const start = r === 2 ? randInt(rng, 1, 7) : randInt(rng, 1, 3);
+    const r = pick(rng, [2, 3, 4]);
+    const start = r === 2 ? randInt(rng, 1, 12) : r === 3 ? randInt(rng, 1, 5) : randInt(rng, 1, 3);
     const terms = Array.from({ length: LEN }, (_, i) => start * r ** i);
     return { subtype: 'כפל קבוע', terms, difficulty: 1, explanation: `כל איבר שווה לקודמו כפול ${r}.` };
   },
   // Growing difference (2nd order)
   (rng) => {
-    const start = randInt(rng, 1, 20);
-    const d0 = randInt(rng, 1, 5);
-    const step = pick(rng, [1, 2, 3]);
+    const start = randInt(rng, 1, 40);
+    const d0 = randInt(rng, 1, 8);
+    const step = pick(rng, [1, 2, 3, 4]);
     const terms = [start];
     for (let i = 1; i < LEN; i++) terms.push(terms[i - 1] + d0 + (i - 1) * step);
     return {
@@ -45,10 +45,10 @@ const factories: SeriesFactory[] = [
   },
   // Two interleaved series
   (rng) => {
-    const a = randInt(rng, 1, 15);
-    const b = randInt(rng, 20, 50);
-    const da = pick(rng, [2, 3, 4, 5]);
-    const db = pick(rng, [-2, -3, -4, 5, 6]);
+    const a = randInt(rng, 1, 30);
+    const b = randInt(rng, 15, 80);
+    const da = pick(rng, [2, 3, 4, 5, 6, 7]);
+    const db = pick(rng, [-2, -3, -4, -5, 5, 6, 7, 8]);
     const terms = Array.from({ length: LEN }, (_, i) => (i % 2 === 0 ? a + (i / 2) * da : b + ((i - 1) / 2) * db));
     return {
       subtype: 'סדרות משולבות',
@@ -59,18 +59,18 @@ const factories: SeriesFactory[] = [
   },
   // Alternating operations (+a, -b)
   (rng) => {
-    const start = randInt(rng, 10, 40);
-    const up = pick(rng, [5, 7, 8, 9, 10]);
-    const down = pick(rng, [2, 3, 4]);
+    const start = randInt(rng, 8, 70);
+    const up = pick(rng, [4, 5, 6, 7, 8, 9, 10, 12]);
+    const down = pick(rng, [2, 3, 4, 5, 6]);
     const terms = [start];
     for (let i = 1; i < LEN; i++) terms.push(terms[i - 1] + (i % 2 === 1 ? up : -down));
     return { subtype: 'פעולות מתחלפות', terms, difficulty: 2, explanation: `מתחלפים: ‎+${up}, ואז ‎−${down}, וחוזר חלילה.` };
   },
   // Multiply then add
   (rng) => {
-    const m = pick(rng, [2, 3]);
-    const add = pick(rng, [-1, 1, 2]);
-    const start = randInt(rng, 1, 4);
+    const m = pick(rng, [2, 3, 4]);
+    const add = pick(rng, [-2, -1, 1, 2, 3]);
+    const start = randInt(rng, 1, 6);
     const terms = [start];
     for (let i = 1; i < LEN; i++) terms.push(terms[i - 1] * m + add);
     return {
@@ -82,16 +82,16 @@ const factories: SeriesFactory[] = [
   },
   // Fibonacci-like
   (rng) => {
-    const a = randInt(rng, 1, 6);
-    const b = randInt(rng, 2, 8);
+    const a = randInt(rng, 1, 10);
+    const b = randInt(rng, 2, 12);
     const terms = [a, b];
     for (let i = 2; i < LEN; i++) terms.push(terms[i - 1] + terms[i - 2]);
     return { subtype: 'סכום קודמים', terms, difficulty: 3, explanation: 'כל איבר שווה לסכום שני האיברים שלפניו.' };
   },
   // Squares / cubes with offset
   (rng) => {
-    const offset = pick(rng, [0, 1, -1, 2]);
-    const n0 = randInt(rng, 1, 5);
+    const offset = pick(rng, [0, 1, -1, 2, -2, 3]);
+    const n0 = randInt(rng, 1, 8);
     const terms = Array.from({ length: LEN }, (_, i) => (n0 + i) ** 2 + offset);
     const off = offset === 0 ? '' : ` ${offset > 0 ? '+' : '−'} ${Math.abs(offset)}`;
     return {

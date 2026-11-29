@@ -90,7 +90,7 @@ function generatedCompletions(): TextItem[] {
           signal === 'Although' || signal === 'Whereas' ? 2 : signal === 'Unless' ? 3 : 1,
         ]);
         k++;
-        if (items.length >= 140) return items;
+        if (items.length >= 220) return items;
       }
     }
   }
@@ -162,7 +162,7 @@ function generatedAnalogies(): TextItem[] {
       const correct = `${tools[j]} : ${toolVerbs[j]}`;
       const diff: 1 | 2 | 3 = j % 3 === 0 ? 3 : i % 3 === 0 ? 1 : 2;
       items.push([stem, correct, `${tools[i]} : ${tools[j]}`, `${toolVerbs[i]} : ${toolVerbs[j]}`, 'pencil : paper', 'Tool and its characteristic action.', diff]);
-      if (items.length >= 180) return items;
+      if (items.length >= 240) return items;
     }
   }
   return items;
