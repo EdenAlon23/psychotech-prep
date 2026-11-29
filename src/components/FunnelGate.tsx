@@ -5,6 +5,7 @@ import { funnelPath, resolveFunnel, type FunnelStep } from '../services/funnel';
 
 interface Props {
   children: ReactNode;
+  /** Minimum step required to render children. Default: ready (login+exam+plan). */
   require?: FunnelStep;
 }
 
@@ -15,26 +16,31 @@ const RANK: Record<FunnelStep, number> = {
   ready: 3,
 };
 
+/**
+ * Soft route guard. Never blocks on the network — renders from local state
+ * immediately, then re-checks after a cloud session refresh (with timeout).
+ */
 export default function FunnelGate({ children, require = 'ready' }: Props) {
   const loc = useLocation();
-  const [ready, setReady] = useState(false);
   const [step, setStep] = useState<FunnelStep>(() => resolveFunnel());
 
   useEffect(() => {
     let cancelled = false;
-    void refreshCloudSession().then(() => {
-      if (cancelled) return;
-      setStep(resolveFunnel());
-      setReady(true);
-    });
+    const apply = () => {
+      if (!cancelled) setStep(resolveFunnel());
+    };
+    const timer = window.setTimeout(apply, 2000);
+    void refreshCloudSession()
+      .catch(() => null)
+      .finally(() => {
+        window.clearTimeout(timer);
+        apply();
+      });
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [loc.pathname]);
-
-  if (!ready) {
-    return <div className="empty"><span className="spinner" aria-label="..." /></div>;
-  }
+  }, [loc.pathname, loc.search]);
 
   if (RANK[step] < RANK[require]) {
     return <Navigate to={funnelPath(step, `${loc.pathname}${loc.search}`)} replace />;
