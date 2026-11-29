@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** "on" turns the paywall on. Anything else = everything free (current behaviour). */
+  /** Embedded at build time — "on" for freemium, "off" only when VITE_PAYWALL_FORCE_OFF=1. */
   readonly VITE_PAYWALL?: string;
   /** Hosted checkout link (Lemon Squeezy) for the one-time exam pass. */
   readonly VITE_CHECKOUT_URL?: string;

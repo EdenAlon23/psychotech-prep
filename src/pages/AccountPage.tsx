@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import AuthPanel from '../components/AuthPanel';
 import { EXAM_BY_ID, EXAMS } from '../data/exams';
 import { attemptScore, estimatedLevel, sectionStats } from '../services/analytics';
 import {
@@ -10,21 +11,25 @@ import {
   removeExamTrack,
   type ExamTrack,
 } from '../services/examTracks';
-import { getCachedCloudUser, pushProgress, refreshCloudSession, type CloudUser } from '../services/cloud';
+import { getCachedCloudUser, refreshCloudSession, type CloudUser } from '../services/cloud';
+import { funnelPath, resolveFunnel, sanitizeNext } from '../services/funnel';
 import { currentExam, getProfile } from '../services/profile';
 import { getAttempts } from '../services/storage';
-import { currentPlan } from '../services/entitlements';
+import { currentPlan, paywallEnabled } from '../services/entitlements';
 import { useT } from '../i18n';
 
-/** User hub: cloud account summary, multi-exam prep tracks, and per-user analytics snapshot. */
+/** User hub: sign-in, multi-exam prep tracks, and personal analytics. */
 export default function AccountPage() {
   const { t, locale } = useT();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [user, setUser] = useState<CloudUser | null>(getCachedCloudUser());
   const [tracks, setTracks] = useState<ExamTrack[]>(() => listExamTracks());
   const [msg, setMsg] = useState('');
   const attempts = useMemo(() => getAttempts(), []);
   const exam = currentExam();
   const plan = currentPlan(exam.id);
+  const nextAfterAuth = sanitizeNext(params.get('next'), '/start');
   const stats = useMemo(() => sectionStats(attempts), [attempts]);
   const totals = useMemo(() => {
     let total = 0;
@@ -54,51 +59,84 @@ export default function AccountPage() {
   }, []);
 
   const refresh = () => setTracks(listExamTracks());
+  const initial = (user?.email?.[0] || '?').toUpperCase();
 
   return (
-    <div className="stack" style={{ maxWidth: 860 }}>
-      <div className="page-head">
-        <h1>{t('חשבון וניהול הכנה', 'Account & prep management')}</h1>
-        <p>
-          {t(
-            'בחרו מבחנים נוספים, עקבו אחרי ההתקדמות האישית, וסנכרנו לענן.',
-            'Add more exams, track personal progress, and sync to the cloud.',
-          )}
-        </p>
-      </div>
-
-      <div className="card">
-        <h2>{t('משתמש', 'User')}</h2>
-        {user ? (
-          <>
-            <p className="muted">
-              {t('מחוברים כ־', 'Signed in as ')}
-              <strong>{user.displayName || user.email}</strong> ({user.email})
+    <div className="stack settings-hub" style={{ maxWidth: 860 }}>
+      <section className="account-hero rise">
+        <div className="account-hero-main">
+          <span className="account-hero-avatar" aria-hidden>{user ? initial : '✦'}</span>
+          <div>
+            <p className="hero-eyebrow">✦ {t('חשבון', 'Account')}</p>
+            <h1 className="display" style={{ margin: 0, color: '#fff' }}>
+              {user
+                ? (user.displayName || t('החשבון שלי', 'My account'))
+                : t('התחברות / הרשמה', 'Sign in / Register')}
+            </h1>
+            <p className="account-hero-sub">
+              {user
+                ? user.email
+                : t(
+                    'שמרו התקדמות בענן, נהלו כמה מבחנים, ושדרגו כשאתם מוכנים.',
+                    'Save progress in the cloud, manage several exams, and upgrade when you are ready.',
+                  )}
             </p>
-            <p className="chip good">{t('מסלול', 'Plan')}: {plan}</p>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => {
-                void pushProgress().then((ok) =>
-                  setMsg(ok ? t('סונכרן לענן ✓', 'Synced ✓') : t('הסנכרון נכשל', 'Sync failed')),
-                );
-              }}
-            >
-              {t('סנכרון התקדמות לענן', 'Sync progress to cloud')}
-            </button>
-          </>
-        ) : (
-          <p className="muted">
-            {t('לא מחוברים.', 'Not signed in.')}{' '}
-            <Link to="/settings">{t('התחברות / הרשמה בהגדרות', 'Sign in / register in Settings')}</Link>
-          </p>
-        )}
-        {msg && <p className="chip mt">{msg}</p>}
-      </div>
+            <div className="row" style={{ marginTop: '0.75rem' }}>
+              {paywallEnabled() && (
+                <span
+                  className="chip"
+                  style={{ background: 'rgba(233,211,161,.15)', color: '#e9d3a1', borderColor: 'rgba(233,211,161,.35)' }}
+                >
+                  {t('מסלול', 'Plan')}: {plan}
+                </span>
+              )}
+              <Link className="btn btn-sm btn-gold" to="/upgrade">{t('מסלולים ←', 'Plans →')}</Link>
+              <Link className="btn btn-sm btn-ghost-light" to="/settings">{t('הגדרות', 'Settings')}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <div className="card">
-        <h2>{t('מבחנים בהכנה', 'Exams you are preparing for')}</h2>
+      {!user && (
+        <section className="card funnel-rail rise">
+          <ol className="funnel-steps">
+            <li className="is-active"><b>1</b> {t('התחברות', 'Sign in')}</li>
+            <li><b>2</b> {t('בחירת מבחן', 'Pick exam')}</li>
+            <li><b>3</b> {t('בחירת מסלול', 'Pick plan')}</li>
+            <li><b>4</b> {t('תרגול', 'Practice')}</li>
+          </ol>
+          <p className="muted small" style={{ margin: 0 }}>
+            {t('אחרי ההתחברות נעבור יחד לבחירת המבחן והמסלול.', 'After sign-in we continue to exam and plan selection.')}
+          </p>
+        </section>
+      )}
+
+      <section className="card settings-section rise rise-1">
+        <h2 className="display" style={{ marginTop: 0 }}>{t('חשבון וענן', 'Account & cloud')}</h2>
+        <AuthPanel
+          user={user}
+          onUserChange={setUser}
+          onMessage={setMsg}
+          onSuccess={() => {
+            const step = resolveFunnel();
+            navigate(step === 'ready' ? nextAfterAuth : funnelPath(step, nextAfterAuth), { replace: true });
+          }}
+        />
+        {msg && <p className="chip primary mt">{msg}</p>}
+        {user && !getProfile() && (
+          <Link className="btn btn-gold btn-lg mt" to="/start">
+            {t('המשך לבחירת מבחן ←', 'Continue to exam selection →')}
+          </Link>
+        )}
+        {user && getProfile() && plan === 'free' && paywallEnabled() && (
+          <Link className="btn btn-gold btn-lg mt" to="/upgrade?next=/">
+            {t('המשך לבחירת מסלול ←', 'Continue to plan selection →')}
+          </Link>
+        )}
+      </section>
+
+      <section className="card settings-section">
+        <h2 className="display" style={{ marginTop: 0 }}>{t('מבחנים בהכנה', 'Exams you are preparing for')}</h2>
         <p className="muted small">
           {t(
             'אפשר להתכונן לכמה סוגי מבחנים במקביל. החליפו מבחן פעיל בלי לאבד יעדים.',
@@ -139,6 +177,9 @@ export default function AccountPage() {
               </div>
             );
           })}
+          {tracks.length === 0 && (
+            <p className="muted">{t('עדיין אין מסלול — בחרו מבחן בהתחלה.', 'No tracks yet — pick an exam on Start.')}</p>
+          )}
         </div>
         {availableExamsToAdd().length > 0 && (
           <div className="mt">
@@ -165,10 +206,10 @@ export default function AccountPage() {
             </div>
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="card">
-        <h2>{t('ניתוח אישי', 'Personal analytics')}</h2>
+      <section className="card settings-section">
+        <h2 className="display" style={{ marginTop: 0 }}>{t('ניתוח אישי', 'Personal analytics')}</h2>
         <div className="grid grid-4">
           <div className="stat">
             <span className="value">{totals.total}</span>
@@ -209,7 +250,7 @@ export default function AccountPage() {
           <Link className="btn" to="/analytics">{t('ניתוח מלא', 'Full analytics')}</Link>
           <Link className="btn btn-ghost" to="/simulations">{t('סימולציה מתוזמנת', 'Timed simulation')}</Link>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

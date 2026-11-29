@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AuthPanel from '../components/AuthPanel';
 import { EXAM_BY_ID } from '../data/exams';
 import type { ExamId } from '../data/exams';
 import {
-  cloudLogin,
-  cloudLogout,
-  cloudRegister,
   getCachedCloudUser,
   pushProgress,
   refreshCloudSession,
@@ -31,11 +29,6 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState(getSettings());
   const [msg, setMsg] = useState('');
   const [user, setUser] = useState<CloudUser | null>(getCachedCloudUser());
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [busy, setBusy] = useState(false);
   const [tracks, setTracks] = useState<ExamTrack[]>(() => listExamTracks());
   const [activeExamId, setActiveExamId] = useState<ExamId | undefined>(() => getProfile()?.examId);
   const { t, locale } = useT();
@@ -86,26 +79,6 @@ export default function SettingsPage() {
     } catch (e) {
       setMsg(`${t('שגיאה בייבוא', 'Import failed')}: ${(e as Error).message}`);
     }
-  };
-
-  const submitAuth = async () => {
-    setBusy(true);
-    const result =
-      mode === 'login'
-        ? await cloudLogin(email, password)
-        : await cloudRegister(email, password, displayName || settings.name || 'לומד');
-    setBusy(false);
-    if (!result.ok) {
-      setMsg(result.error);
-      return;
-    }
-    setUser(getCachedCloudUser());
-    setPassword('');
-    setMsg(
-      mode === 'login'
-        ? t('התחברתם ✓ הנתונים מסונכרנים לענן', 'Signed in ✓ Progress synced')
-        : t('נרשמתם ✓ הגיבוי נשמר בענן', 'Registered ✓ Backup saved to cloud'),
-    );
   };
 
   const activate = (id: ExamId) => {
@@ -309,84 +282,11 @@ export default function SettingsPage() {
       </section>
 
       <section className="card settings-section">
-        <h2 className="display">{t('חשבון וענן', 'Account & cloud')}</h2>
-        {user ? (
-          <>
-            <div className="account-signed-in">
-              <span className="account-hero-avatar sm">{(user.email[0] || '?').toUpperCase()}</span>
-              <div>
-                <strong>{user.displayName || user.email}</strong>
-                <p className="muted small" style={{ margin: 0 }}>{user.email}</p>
-              </div>
-            </div>
-            <div className="row mt">
-              <button
-                className="btn btn-ghost"
-                disabled={busy}
-                type="button"
-                onClick={() => {
-                  setBusy(true);
-                  void pushProgress().then((ok) => {
-                    setBusy(false);
-                    setMsg(ok ? t('סונכרן לענן ✓', 'Synced to cloud ✓') : t('הסנכרון נכשל', 'Sync failed'));
-                  });
-                }}
-              >
-                {t('סנכרון עכשיו', 'Sync now')}
-              </button>
-              <button
-                className="btn btn-danger"
-                disabled={busy}
-                type="button"
-                onClick={() => {
-                  void cloudLogout().then(() => {
-                    setUser(null);
-                    setMsg(t('התנתקתם', 'Signed out'));
-                  });
-                }}
-              >
-                {t('התנתקות', 'Sign out')}
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="muted small">
-              {t(
-                'צרו חשבון כדי לשמור התקדמות ומנוי בין מכשירים. בלי חשבון הכל נשאר בדפדפן.',
-                'Create an account to keep progress and entitlements across devices. Without an account, data stays in this browser.',
-              )}
-            </p>
-            <div className="auth-tabs">
-              <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
-                {t('התחברות', 'Sign in')}
-              </button>
-              <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>
-                {t('הרשמה', 'Register')}
-              </button>
-            </div>
-            {mode === 'register' && (
-              <>
-                <label className="field-label" htmlFor="displayName">{t('שם לתצוגה', 'Display name')}</label>
-                <input id="displayName" className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-              </>
-            )}
-            <label className="field-label mt" htmlFor="email" style={{ display: 'block' }}>Email</label>
-            <input id="email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <label className="field-label mt" htmlFor="password" style={{ display: 'block' }}>{t('סיסמה', 'Password')}</label>
-            <input
-              id="password"
-              className="input"
-              type="password"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button className="btn btn-gold mt" disabled={busy || !email || password.length < 6} type="button" onClick={() => void submitAuth()}>
-              {busy ? '…' : mode === 'login' ? t('התחברות', 'Sign in') : t('הרשמה', 'Register')}
-            </button>
-          </>
-        )}
+        <div className="row spread">
+          <h2 className="display" style={{ margin: 0 }}>{t('חשבון וענן', 'Account & cloud')}</h2>
+          <Link className="btn btn-sm btn-ghost" to="/account">{t('מרכז חשבון', 'Account hub')}</Link>
+        </div>
+        <AuthPanel user={user} onUserChange={setUser} onMessage={setMsg} compact />
       </section>
 
       <section className="card settings-section">

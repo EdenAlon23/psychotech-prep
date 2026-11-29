@@ -817,13 +817,20 @@ a.exam-card { text-decoration: none; }
 }
 .exam-switcher-add-card b { font-size: .92rem; }
 
+.account-signin-btn {
+  white-space: nowrap;
+  text-decoration: none;
+  flex: none;
+}
 .account-chip {
   display: inline-flex; align-items: center; gap: .4rem;
   padding: .25rem .65rem .25rem .3rem; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface);
   color: var(--text); font-weight: 700; font-size: .88rem;
   transition: border-color .2s, box-shadow .2s;
+  text-decoration: none;
 }
+.account-chip-text { white-space: nowrap; }
 .account-chip:hover, .account-chip.is-signed-in {
   border-color: color-mix(in srgb, var(--gold) 50%, var(--border));
 }
@@ -886,6 +893,61 @@ a.exam-card { text-decoration: none; }
   .exam-switcher-panel { inset-inline: 0; width: auto; position: fixed; top: 4.5rem; margin: 0 .75rem; }
   .track-fields { grid-template-columns: 1fr; }
 }
+
+/* ================= Onboarding funnel ================= */
+.funnel-rail {
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 10%, var(--surface)), var(--surface));
+}
+.funnel-steps {
+  list-style: none;
+  margin: 0 0 .75rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.funnel-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.funnel-steps li b {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: .75rem;
+  background: color-mix(in srgb, var(--gold) 25%, var(--surface));
+  color: var(--gold-ink);
+}
+.funnel-steps li.is-active {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+  color: var(--text);
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+}
+.landing-hero .funnel-steps {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+.landing-hero .funnel-steps li {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(233,211,161,.28);
+  color: #f0e2c0;
+}
+.landing-hero .funnel-steps li b {
+  background: rgba(233,211,161,.22);
+  color: #e9d3a1;
+}
+.account-signin-btn { flex: none; }
 
 /* ================= Conversion revamp 2026 ================= */
 .atmosphere-foil {

@@ -60,7 +60,7 @@ assert.equal(checkoutUrlFor('sat', { VITE_CHECKOUT_URL_SAT: 'https://x/sat', VIT
 assert.equal(checkoutUrlFor('gmat', { VITE_CHECKOUT_URL_SAT: 'https://x/sat', VITE_CHECKOUT_URL: 'https://x/all' }), 'https://x/all');
 assert.equal(checkoutUrlFor('gmat', {}), undefined);
 
-// adsAllowed depends on paywall + plan; with paywall off it must be false
-assert.equal(adsAllowed('sat'), false);
+// Freemium default: free plan sees ads when paywall is on (no license → free).
+assert.equal(adsAllowed('sat'), true);
 
 console.log('entitlement checks passed');

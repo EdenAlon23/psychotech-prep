@@ -7,7 +7,7 @@ import { currentExam } from './profile';
 /**
  * Plans and their limits. The single place to change what is free and what is paid.
  *
- * Paywall is OFF unless the build sets VITE_PAYWALL=on.
+ * Paywall is ON by default (freemium). Set VITE_PAYWALL_FORCE_OFF=1 only for unlock-all builds.
  * Free uses daily energy (see services/energy.ts) plus soft feature limits below.
  * Plus = one exam; Pro/Org = all exams, no ads, unlimited energy.
  */
@@ -61,11 +61,13 @@ export const PLAN_RANK: Record<PlanId, number> = {
   org: 3,
 };
 
+/** Freemium is ON unless explicitly disabled with VITE_PAYWALL=off. */
 export const paywallEnabled = (): boolean => {
   try {
-    return import.meta.env?.VITE_PAYWALL === 'on';
+    const v = String(import.meta.env?.VITE_PAYWALL ?? 'on').toLowerCase();
+    return v !== 'off' && v !== '0' && v !== 'false';
   } catch {
-    return false;
+    return true;
   }
 };
 
