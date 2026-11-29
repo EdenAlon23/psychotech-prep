@@ -1,17 +1,17 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomBytes } from "node:crypto";
 
-import { sql } from "../../server/db";
+import { sql } from "../../server/db.js";
 import {
   methodNotAllowed,
   readRawBody,
   requireDb,
   sendJson,
-} from "../../server/http";
+} from "../../server/http.js";
 import {
   parseLemonWebhook,
   verifyLemonSignature,
-} from "../../server/lemonsqueezy";
+} from "../../server/lemonsqueezy.js";
 
 export const config = {
   api: {

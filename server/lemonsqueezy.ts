@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { planFromProductName } from "./entitlements";
+import { planFromProductName } from "./entitlements.js";
 
 export function verifyLemonSignature(
   rawBody: string,

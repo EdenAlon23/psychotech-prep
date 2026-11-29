@@ -1,14 +1,14 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 
-import { sql } from "../../server/db";
+import { sql } from "../../server/db.js";
 import {
   methodNotAllowed,
   readJson,
   requireDb,
   requireSession,
   sendJson,
-} from "../../server/http";
+} from "../../server/http.js";
 
 const Body = z.object({
   code: z.string().trim().min(4).max(32),

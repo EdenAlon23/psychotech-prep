@@ -1,13 +1,13 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-import { sql } from "../server/db";
+import { sql } from "../server/db.js";
 import {
   methodNotAllowed,
   readJson,
   requireDb,
   requireSession,
   sendJson,
-} from "../server/http";
+} from "../server/http.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requireDb(res)) return;
