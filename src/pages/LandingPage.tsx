@@ -26,7 +26,7 @@ export default function LandingPage() {
       <section className="landing-hero page-enter" aria-label="PsychoTech Prep">
         <div className="landing-hero-media">
           <img
-            src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`}
+            src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`}
             alt="שולחן הכנה למבחן עם מחברת, עט ושעון — אווירת תרגול ממוקדת"
             width={1600}
             height={900}

@@ -12,7 +12,7 @@ export function HeroMotif({
   if (variant === 'desk') {
     return (
       <div className="visual-motif motif-photo motif-desk" aria-hidden>
-        <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`} alt="שולחן הכנה למבחן" />
+        <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="שולחן הכנה למבחן" />
         <span className="motif-photo-shine" />
       </div>
     );
@@ -20,7 +20,7 @@ export function HeroMotif({
   if (variant === 'seal') {
     return (
       <div className="visual-motif motif-photo motif-seal float-breathe" aria-hidden>
-        <img src={`${import.meta.env.BASE_URL}imagery/gold-standard-seal.min.jpg`} alt="חותם הסטנדרט הזהב" />
+        <img src={`${import.meta.env.BASE_URL}imagery/gold-standard-seal.jpg`} alt="חותם הסטנדרט הזהב" />
       </div>
     );
   }

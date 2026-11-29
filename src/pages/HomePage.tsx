@@ -49,7 +49,7 @@ export default function HomePage() {
       {/* Hero — one composition: brand + plan + scene */}
       <section className="hero home-hero rise">
         <div className="home-hero-bg" aria-hidden>
-          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`} alt="אווירת הכנה למבחן — שולחן לימוד בערב" />
+          <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="אווירת הכנה למבחן — שולחן לימוד בערב" />
           <span className="home-hero-veil" />
         </div>
         <span className="orb orb-a" /><span className="orb orb-b" />

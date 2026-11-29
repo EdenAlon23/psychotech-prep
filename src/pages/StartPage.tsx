@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import PageMeta from '../components/PageMeta';
 import { HeroMotif } from '../components/VisualMotif';
 import { EXAMS, isExamId, type ExamId } from '../data/exams';
 import { getCachedCloudUser } from '../services/cloud';
@@ -72,10 +73,15 @@ export default function StartPage() {
 
   return (
     <div className="onboard" dir={step > 0 && en ? 'ltr' : undefined} lang={step > 0 && en ? 'en' : undefined}>
+      <PageMeta
+        title="בחירת מבחן ותוכנית · PsychoTech Prep"
+        description="בחרו מבחן, תאריך יעד ורמת תרגול — ונבנה לכם תוכנית יומית."
+        path="/start"
+      />
       {step === -1 && (
         <section className="landing-hero page-enter" aria-label="PsychoTech Prep">
           <div className="landing-hero-media" aria-hidden>
-            <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.min.jpg`} alt="שולחן הכנה למבחן" />
+            <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="שולחן הכנה למבחן" />
             <span className="landing-hero-veil" />
           </div>
           <div className="landing-hero-copy rise">
