@@ -36,14 +36,40 @@ class RootErrorBoundary extends Component<{ children: ReactNode }, { err: Error 
   render() {
     if (this.state.err) {
       return (
-        <div style={{ padding: '2rem', color: '#e9d3a1', background: '#0b1224', minHeight: '100vh', fontFamily: 'system-ui' }}>
+        <div style={{ padding: '2rem', color: '#e9d3a1', background: '#0b1224', minHeight: '100vh', fontFamily: 'system-ui', maxWidth: 520 }}>
           <h1>משהו נשבר בטעינה</h1>
-          <p>נסו רענון קשיח: Ctrl+Shift+R</p>
-          <p>
-            או פתחו ישירות:{' '}
-            <a href="/account" style={{ color: '#e9d3a1' }}>psychotech-prep.vercel.app/account</a>
-          </p>
-          <pre style={{ opacity: 0.7, whiteSpace: 'pre-wrap' }}>{this.state.err.message}</pre>
+          <p>לחצו לטעינה מחדש — זה בדרך כלל מספיק אחרי עדכון.</p>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', margin: '1.25rem 0' }}>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              style={{
+                background: 'linear-gradient(135deg,#e9d3a1,#b8975a)',
+                color: '#101a3a',
+                border: 'none',
+                borderRadius: 10,
+                padding: '0.7rem 1.2rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              טעינה מחדש
+            </button>
+            <a
+              href="/"
+              style={{
+                color: '#e9d3a1',
+                border: '1px solid rgba(233,211,161,.45)',
+                borderRadius: 10,
+                padding: '0.7rem 1.2rem',
+                textDecoration: 'none',
+                fontWeight: 700,
+              }}
+            >
+              לדף הבית
+            </a>
+          </div>
+          <pre style={{ opacity: 0.55, whiteSpace: 'pre-wrap', fontSize: 12 }}>{this.state.err.message}</pre>
         </div>
       );
     }
