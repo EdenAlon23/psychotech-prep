@@ -7,7 +7,6 @@ import { attemptScore, estimatedLevel, sectionStats } from '../services/analytic
 import {
   activateExamTrack,
   addExamTrack,
-  availableExamsToAdd,
   listExamTracks,
   removeExamTrack,
   type ExamTrack,
@@ -61,6 +60,10 @@ export default function AccountPage() {
 
   const refresh = () => setTracks(listExamTracks());
   const initial = (user?.email?.[0] || '?').toUpperCase();
+  const addable = useMemo(() => {
+    const have = new Set(tracks.map((tr) => tr.examId));
+    return EXAMS.filter((e) => !have.has(e.id));
+  }, [tracks]);
 
   return (
     <div className="stack settings-hub" style={{ maxWidth: 860 }}>
@@ -190,28 +193,25 @@ export default function AccountPage() {
             <p className="muted">{t('עדיין אין מסלול — בחרו מבחן בהתחלה.', 'No tracks yet — pick an exam on Start.')}</p>
           )}
         </div>
-        {availableExamsToAdd().length > 0 && (
+        {addable.length > 0 && (
           <div className="mt">
             <h3>{t('הוספת הכנה למבחן נוסף', 'Add prep for another exam')}</h3>
             <div className="exam-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
-              {availableExamsToAdd().map((id) => {
-                const e = EXAMS.find((x) => x.id === id)!;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className="exam-card lift"
-                    onClick={() => {
-                      addExamTrack(id);
-                      refresh();
-                      setMsg(t(`נוסף: ${e.nameShort}`, `Added: ${e.nameShort}`));
-                    }}
-                  >
-                    <span className="exam-icon">{e.icon}</span>
-                    <span className="exam-name">{e.nameShort}</span>
-                  </button>
-                );
-              })}
+              {addable.map((e) => (
+                <button
+                  key={e.id}
+                  type="button"
+                  className="exam-card lift"
+                  onClick={() => {
+                    addExamTrack(e.id);
+                    refresh();
+                    setMsg(t(`נוסף: ${e.nameShort}`, `Added: ${e.nameShort}`));
+                  }}
+                >
+                  <span className="exam-icon">{e.icon}</span>
+                  <span className="exam-name">{e.nameShort}</span>
+                </button>
+              ))}
             </div>
           </div>
         )}

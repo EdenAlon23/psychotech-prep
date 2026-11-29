@@ -14,6 +14,7 @@ import {
   addExamTrack,
   availableExamsToAdd,
   listExamTracks,
+  peekExamTracks,
   removeExamTrack,
   updateExamTrack,
   type ExamTrack,
@@ -51,13 +52,17 @@ export default function SettingsPage() {
     };
     scrollExams();
     window.addEventListener('hashchange', scrollExams);
-    const onChange = () => refreshTracks();
-    window.addEventListener('pp:tracks', onChange);
-    window.addEventListener('pp:profile', onChange);
+    const onTracks = () => {
+      setTracks(peekExamTracks());
+      setActiveExamId(getProfile()?.examId);
+    };
+    const onProfile = () => refreshTracks();
+    window.addEventListener('pp:tracks', onTracks);
+    window.addEventListener('pp:profile', onProfile);
     return () => {
       window.removeEventListener('hashchange', scrollExams);
-      window.removeEventListener('pp:tracks', onChange);
-      window.removeEventListener('pp:profile', onChange);
+      window.removeEventListener('pp:tracks', onTracks);
+      window.removeEventListener('pp:profile', onProfile);
     };
   }, []);
 

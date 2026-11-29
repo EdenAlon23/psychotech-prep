@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { EXAM_BY_ID } from '../data/exams';
+import { EXAM_BY_ID, EXAMS } from '../data/exams';
 import type { ExamId } from '../data/exams';
 import {
   activateExamTrack,
   addExamTrack,
-  availableExamsToAdd,
   listExamTracks,
+  peekExamTracks,
   type ExamTrack,
 } from '../services/examTracks';
 import { currentExam } from '../services/profile';
@@ -35,8 +35,15 @@ export default function ExamSwitcher() {
   };
 
   useEffect(() => {
-    const onProf = () => refresh();
-    const onTracks = () => refresh();
+    const onProf = () => {
+      setExam(currentExam());
+      setTracks(listExamTracks());
+    };
+    // Peek only — avoid sync/write loop when we are the ones who wrote tracks.
+    const onTracks = () => {
+      setExam(currentExam());
+      setTracks(peekExamTracks());
+    };
     window.addEventListener('pp:profile', onProf);
     window.addEventListener('pp:tracks', onTracks);
     return () => {
@@ -84,7 +91,10 @@ export default function ExamSwitcher() {
     navigate(`/start?exam=${id}`);
   };
 
-  const available = availableExamsToAdd();
+  const available = useMemo(() => {
+    const have = new Set(tracks.map((tr) => tr.examId));
+    return EXAMS.map((e) => e.id).filter((id) => !have.has(id));
+  }, [tracks]);
 
   return (
     <div className={`exam-switcher${open ? ' is-open' : ''}`} ref={root}>

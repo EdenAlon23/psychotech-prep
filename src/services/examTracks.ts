@@ -30,33 +30,64 @@ function readTracks(): ExamTrack[] {
   }
 }
 
-function writeTracks(tracks: ExamTrack[]): void {
-  localStorage.setItem(TRACKS_KEY, JSON.stringify(tracks));
-  window.dispatchEvent(new Event('pp:tracks'));
+function tracksEqual(a: ExamTrack[], b: ExamTrack[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  try {
+    return JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Persist tracks and notify listeners. Event is deferred so callers that run during
+ * React render (e.g. listExamTracks in JSX) never trigger setState mid-render (#301).
+ */
+function writeTracks(tracks: ExamTrack[], forceNotify = false): void {
+  const prev = readTracks();
+  const changed = !tracksEqual(prev, tracks);
+  if (changed) {
+    localStorage.setItem(TRACKS_KEY, JSON.stringify(tracks));
+  }
+  if (!changed && !forceNotify) return;
+  queueMicrotask(() => {
+    window.dispatchEvent(new Event('pp:tracks'));
+  });
 }
 
 /** Ensure the active profile exam is always present in tracks. */
 export function syncTracksFromProfile(): ExamTrack[] {
   const profile = getProfile();
   let tracks = readTracks();
-  if (profile) {
-    const i = tracks.findIndex((t) => t.examId === profile.examId);
-    const fromProfile: ExamTrack = {
-      examId: profile.examId,
-      testDate: profile.testDate,
-      target: profile.target,
-      minutesPerDay: profile.minutesPerDay,
-      level: profile.level,
-      employer: profile.employer,
-      provider: profile.provider,
-      role: profile.role,
-      addedAt: profile.createdAt,
-    };
-    if (i >= 0) tracks[i] = { ...tracks[i], ...fromProfile, addedAt: tracks[i].addedAt };
-    else tracks = [fromProfile, ...tracks];
-    writeTracks(tracks);
+  if (!profile) return tracks;
+
+  const i = tracks.findIndex((t) => t.examId === profile.examId);
+  const fromProfile: ExamTrack = {
+    examId: profile.examId,
+    testDate: profile.testDate,
+    target: profile.target,
+    minutesPerDay: profile.minutesPerDay,
+    level: profile.level,
+    employer: profile.employer,
+    provider: profile.provider,
+    role: profile.role,
+    addedAt: profile.createdAt,
+  };
+  if (i >= 0) {
+    tracks = tracks.map((t, idx) =>
+      idx === i ? { ...t, ...fromProfile, addedAt: t.addedAt } : t,
+    );
+  } else {
+    tracks = [fromProfile, ...tracks];
   }
+  writeTracks(tracks);
   return tracks;
+}
+
+/** Read stored tracks without syncing or dispatching (safe during event handlers). */
+export function peekExamTracks(): ExamTrack[] {
+  return readTracks();
 }
 
 export function listExamTracks(): ExamTrack[] {
