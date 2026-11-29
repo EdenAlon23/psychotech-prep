@@ -1,10 +1,29 @@
 import type { ReactNode } from 'react';
 
 /**
- * Decorative SVG motifs for exam-prep atmosphere (no external image CDN).
- * Pure presentational — pointer-events none, aria-hidden.
+ * Decorative motifs for exam-prep atmosphere.
+ * Mix of SVG motion art and photographic scenes — no external CDN.
  */
-export function HeroMotif({ variant = 'focus' }: { variant?: 'focus' | 'matrix' | 'orbit' | 'gold' }) {
+export function HeroMotif({
+  variant = 'focus',
+}: {
+  variant?: 'focus' | 'matrix' | 'orbit' | 'gold' | 'seal' | 'desk';
+}) {
+  if (variant === 'desk') {
+    return (
+      <div className="visual-motif motif-photo motif-desk" aria-hidden>
+        <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="" />
+        <span className="motif-photo-shine" />
+      </div>
+    );
+  }
+  if (variant === 'seal') {
+    return (
+      <div className="visual-motif motif-photo motif-seal float-breathe" aria-hidden>
+        <img src={`${import.meta.env.BASE_URL}imagery/gold-standard-seal.jpg`} alt="" />
+      </div>
+    );
+  }
   if (variant === 'matrix') {
     return (
       <svg className="visual-motif motif-matrix" viewBox="0 0 420 320" aria-hidden fill="none">
@@ -69,7 +88,6 @@ export function HeroMotif({ variant = 'focus' }: { variant?: 'focus' | 'matrix' 
       </svg>
     );
   }
-  // focus — abstract desk / progress bars
   return (
     <svg className="visual-motif motif-focus" viewBox="0 0 440 300" aria-hidden fill="none">
       <rect x="36" y="40" width="280" height="180" rx="18" fill="rgba(255,255,255,.06)" stroke="rgba(233,211,161,.35)" />
@@ -92,6 +110,7 @@ export function Atmosphere({ children, className = '' }: { children?: ReactNode;
     <div className={`atmosphere ${className}`}>
       <span className="atmosphere-mesh" aria-hidden />
       <span className="atmosphere-grain" aria-hidden />
+      <span className="atmosphere-foil" aria-hidden />
       {children}
     </div>
   );

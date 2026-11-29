@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HeroMotif } from '../components/VisualMotif';
 import { EXAMS, isExamId, type ExamId } from '../data/exams';
 import { activateExamTrack, addExamTrack, updateExamTrack } from '../services/examTracks';
@@ -12,13 +12,13 @@ const LEVELS: { v: 1 | 2 | 3; t: string; d: string; tEn: string; dEn: string }[]
   { v: 3, t: 'מתקדם/ת', d: 'רוצה ללטש ולשפר ציון', tEn: 'Advanced', dEn: 'I want to polish my score' },
 ];
 
-/** 3-step onboarding: exam → goal & date → time & level. */
+/** Brand-first landing → 3-step onboarding. */
 export default function StartPage() {
   const nav = useNavigate();
   const prev = getProfile();
   const [params] = useSearchParams();
   const fromLink = params.get('exam');
-  const [step, setStep] = useState(isExamId(fromLink) ? 1 : 0);
+  const [step, setStep] = useState(isExamId(fromLink) ? 1 : -1);
   const [examId, setExamId] = useState<ExamId>(isExamId(fromLink) ? fromLink : prev?.examId ?? 'psychotech');
   const [testDate, setTestDate] = useState(prev?.testDate ?? '');
   const [target, setTarget] = useState<string>(prev?.target?.toString() ?? '');
@@ -56,26 +56,65 @@ export default function StartPage() {
 
   return (
     <div className="onboard" dir={step > 0 && en ? 'ltr' : undefined} lang={step > 0 && en ? 'en' : undefined}>
-      {step === 0 && (
-        <section className="start-welcome rise" aria-label="PsychoTech Prep">
-          <div>
-            <p className="hero-eyebrow">✦ PsychoTech Prep</p>
-            <h1 className="brand-mark">הסטנדרט <b>הזהב</b><br />להכנה למבחן</h1>
-            <p>סימולציות בתנאי אמת, תרגול אדפטיבי ותוכנית יומית — כדי שתגיעו מוכנים, רגועים ובטוחים בעצמכם.</p>
+      {step === -1 && (
+        <section className="landing-hero page-enter" aria-label="PsychoTech Prep">
+          <div className="landing-hero-media" aria-hidden>
+            <img src={`${import.meta.env.BASE_URL}imagery/hero-exam-desk.jpg`} alt="" />
+            <span className="landing-hero-veil" />
+          </div>
+          <div className="landing-hero-copy rise">
+            <p className="hero-eyebrow gold-shimmer">✦ PsychoTech Prep</p>
+            <h1 className="brand-mark">
+              הסטנדרט <b>הזהב</b>
+              <br />
+              להכנה למבחן
+            </h1>
+            <p className="landing-lead">
+              סימולציות בתנאי אמת. תרגול שמזהה חולשות. תוכנית יומית שלא משאירה מקום לספק —
+              כדי שתגיעו ליום המבחן רגועים, חדים, ובטוחים בעצמכם.
+            </p>
+            <div className="row mt landing-cta">
+              <button type="button" className="btn btn-lg btn-gold" onClick={() => setStep(0)}>
+                מתחילים בחינם ✦
+              </button>
+              <Link className="btn btn-lg btn-ghost-light" to="/upgrade">
+                לראות מסלולים
+              </Link>
+            </div>
             <ul className="proof-strip">
               <li>6 סוגי מבחנים</li>
+              <li>100+ שאלות לכל רמת קושי</li>
               <li>סימולציות עם טיימר</li>
-              <li>תוכנית אישית</li>
-              <li>התחלה חינם</li>
+              <li>בלי כרטיס אשראי להתחלה</li>
             </ul>
           </div>
-          <HeroMotif variant="orbit" />
         </section>
       )}
 
-      <div className="steps" aria-hidden>
-        {[0, 1, 2].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}
-      </div>
+      {step === -1 && (
+        <section className="landing-promise stagger">
+          <article className="promise-tile">
+            <HeroMotif variant="seal" />
+            <h2 className="display">לא עוד הכנה מקרית</h2>
+            <p className="muted">כל פרק, כל סימולציה, כל המלצה — מכוונים למבחן שבחרתם. זה ההבדל בין ״תרגלתי״ לבין ״מוכן.״</p>
+          </article>
+          <article className="promise-tile">
+            <h2 className="display">לחץ זמן כמו במכון</h2>
+            <p className="muted">טיימר לכל פרק, סימון לחזרה, בלי משוב עד הסוף — בדיוק כמו ביום האמת.</p>
+          </article>
+          <article className="promise-tile">
+            <h2 className="display">השקעה שמשתלמת</h2>
+            <p className="muted">סבב מיון נוסף עולה יקר יותר מכל מנוי שנתי. כאן משדרגים כשמרגישים את המומנטום.</p>
+            <Link className="btn btn-gold mt" to="/upgrade">למסלולי Plus / Pro ←</Link>
+          </article>
+        </section>
+      )}
+
+      {step >= 0 && (
+        <div className="steps" aria-hidden>
+          {[0, 1, 2].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}
+        </div>
+      )}
 
       {step === 0 && (
         <section key="s0" className="page-enter">
@@ -92,7 +131,10 @@ export default function StartPage() {
               </button>
             ))}
           </div>
-          <div className="row mt"><button className="btn btn-lg btn-gold" onClick={() => setStep(1)}>{t('בואו נתחיל ←', "Let's begin →")}</button></div>
+          <div className="row mt">
+            <button type="button" className="btn btn-ghost" onClick={() => setStep(-1)}>→ חזרה</button>
+            <button type="button" className="btn btn-lg btn-gold" onClick={() => setStep(1)}>{t('בואו נתחיל ←', "Let's begin →")}</button>
+          </div>
         </section>
       )}
 
@@ -127,8 +169,8 @@ export default function StartPage() {
             <p className="small muted">{exam.officialHint}</p>
           </details>
           <div className="row mt">
-            <button className="btn btn-ghost" onClick={() => setStep(0)}>{t('→ חזרה', '← Back')}</button>
-            <button className="btn btn-lg btn-gold" onClick={() => setStep(2)}>{t('המשך ←', 'Continue →')}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep(0)}>{t('→ חזרה', '← Back')}</button>
+            <button type="button" className="btn btn-lg btn-gold" onClick={() => setStep(2)}>{t('המשך ←', 'Continue →')}</button>
           </div>
         </section>
       )}
@@ -143,15 +185,15 @@ export default function StartPage() {
             </label>
             <div className="level-grid stagger">
               {LEVELS.map((l) => (
-                <button key={l.v} className={`level-card lift ${level === l.v ? 'selected' : ''}`} onClick={() => setLevel(l.v)} aria-pressed={level === l.v}>
+                <button key={l.v} type="button" className={`level-card lift ${level === l.v ? 'selected' : ''}`} onClick={() => setLevel(l.v)} aria-pressed={level === l.v}>
                   <b>{t(l.t, l.tEn)}</b><span className="small muted">{t(l.d, l.dEn)}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="row mt">
-            <button className="btn btn-ghost" onClick={() => setStep(1)}>{t('→ חזרה', '← Back')}</button>
-            <button className="btn btn-lg btn-gold" onClick={finish}>{t('בניית התוכנית שלי ✦', 'Build my plan ✦')}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>{t('→ חזרה', '← Back')}</button>
+            <button type="button" className="btn btn-lg btn-gold" onClick={finish}>{t('בניית התוכנית שלי ✦', 'Build my plan ✦')}</button>
           </div>
         </section>
       )}
