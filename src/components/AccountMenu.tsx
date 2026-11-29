@@ -4,7 +4,7 @@ import { getCachedCloudUser, refreshCloudSession, type CloudUser } from '../serv
 import { getSettings } from '../services/storage';
 import { useT } from '../i18n';
 
-/** Compact account entry in the header — opens Settings hub. */
+/** Header account entry — always opens the Account hub (login lives there). */
 export default function AccountMenu() {
   const { t } = useT();
   const [user, setUser] = useState<CloudUser | null>(getCachedCloudUser());
@@ -12,21 +12,37 @@ export default function AccountMenu() {
 
   useEffect(() => {
     void refreshCloudSession().then((me) => setUser(me?.user ?? null));
+    const onFocus = () => {
+      void refreshCloudSession().then((me) => setUser(me?.user ?? null));
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
   }, []);
 
   const initial = (user?.email?.[0] || name?.[0] || '?').toUpperCase();
 
+  if (!user) {
+    return (
+      <Link
+        to="/account"
+        className="btn btn-gold btn-sm account-signin-btn"
+        title={t('התחברות או הרשמה', 'Sign in or register')}
+        aria-label={t('התחברות או הרשמה', 'Sign in or register')}
+      >
+        {t('התחברות', 'Sign in')}
+      </Link>
+    );
+  }
+
   return (
     <Link
-      to="/settings"
-      className={`account-chip${user ? ' is-signed-in' : ''}`}
-      title={user ? user.email : t('חשבון והגדרות', 'Account & settings')}
-      aria-label={t('חשבון והגדרות', 'Account & settings')}
+      to="/account"
+      className="account-chip is-signed-in"
+      title={user.email}
+      aria-label={t('החשבון שלי', 'My account')}
     >
-      <span className="account-avatar" aria-hidden>{user ? initial : '👤'}</span>
-      <span className="account-chip-text hide-mobile">
-        {user ? t('החשבון שלי', 'My account') : t('התחברות', 'Sign in')}
-      </span>
+      <span className="account-avatar" aria-hidden>{initial}</span>
+      <span className="account-chip-text">{t('החשבון שלי', 'My account')}</span>
     </Link>
   );
 }

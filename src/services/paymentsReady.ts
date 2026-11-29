@@ -22,7 +22,8 @@ export function paymentsSummary(): {
   const rows = listSkuReadiness();
   let paywallOn = false;
   try {
-    paywallOn = import.meta.env?.VITE_PAYWALL === 'on';
+    const v = String(import.meta.env?.VITE_PAYWALL ?? 'on').toLowerCase();
+    paywallOn = v !== 'off' && v !== '0' && v !== 'false';
   } catch {
     paywallOn = false;
   }

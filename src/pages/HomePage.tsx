@@ -12,6 +12,7 @@ import AdSlot from '../components/AdSlot';
 import { DeveloperCard } from '../components/DeveloperCard';
 import UpgradeNudge from '../components/UpgradeNudge';
 import { sectionText, useT } from '../i18n';
+import { getCachedCloudUser } from '../services/cloud';
 import { getEnergyBalance, energyUnlimited } from '../services/energy';
 import { paywallEnabled } from '../services/entitlements';
 
@@ -96,6 +97,19 @@ export default function HomePage() {
         )}
       </section>
 
+      {!getCachedCloudUser() && (
+        <section className="card rise" style={{ borderColor: 'rgba(233,211,161,.35)' }}>
+          <div className="row spread" style={{ alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <div>
+              <h2 className="display" style={{ margin: 0 }}>{t('שמרו את ההתקדמות', 'Save your progress')}</h2>
+              <p className="muted" style={{ margin: '0.35rem 0 0' }}>
+                {t('התחברו כדי לסנכרן בין מכשירים ולנהל כמה מבחנים בחשבון אחד.', 'Sign in to sync across devices and manage several exams in one account.')}
+              </p>
+            </div>
+            <Link className="btn btn-gold" to="/account">{t('התחברות / הרשמה', 'Sign in / Register')}</Link>
+          </div>
+        </section>
+      )}
       <UpgradeNudge />
       <AdSlot placement="home" />
 

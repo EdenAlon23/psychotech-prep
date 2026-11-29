@@ -15,6 +15,7 @@ import { HeroMotif } from '../components/VisualMotif';
 import { getCachedCloudUser } from '../services/cloud';
 import { getEnergyBalance, energyUnlimited } from '../services/energy';
 import { currentPlan, getLicense, paywallEnabled } from '../services/entitlements';
+import { markPlanChosen, sanitizeNext } from '../services/funnel';
 import { activateLicense } from '../services/license';
 import { currentExam } from '../services/profile';
 import { useT } from '../i18n';
@@ -79,9 +80,14 @@ export default function UpgradePage() {
   );
   const reason = params.get('reason');
   const feature = params.get('feature') as FeatureKey | null;
+  const continueTo = sanitizeNext(params.get('next'), '/');
   const exam = currentExam();
   const license = getLicense();
   const plan = currentPlan(exam.id);
+  const goAfterPlan = () => {
+    markPlanChosen();
+    navigate(continueTo);
+  };
   const otherExamPass = license?.examId && license.examId !== exam.id ? EXAM_BY_ID[license.examId] : null;
   const energy = energyUnlimited() ? null : getEnergyBalance();
 
@@ -286,7 +292,9 @@ export default function UpgradePage() {
                 <li>{t('סימולציה מקוצרת ותרגול', 'Short sims and practice')}</li>
                 <li>{t('סימולציה מלאה אחת לניסיון', 'One full-sim trial')}</li>
               </ul>
-              <p className="small muted">{t('המסלול הנוכחי שלכם אם לא שדרגתם', 'Your plan if you have not upgraded')}</p>
+              <button type="button" className="btn mt" onClick={goAfterPlan}>
+                {t('המשך במסלול חינם ←', 'Continue on Free →')}
+              </button>
             </div>
 
             <div className="card pricing-card pricing-card-featured">

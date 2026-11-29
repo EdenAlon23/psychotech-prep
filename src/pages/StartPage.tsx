@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HeroMotif } from '../components/VisualMotif';
 import { EXAMS, isExamId, type ExamId } from '../data/exams';
@@ -77,6 +77,9 @@ export default function StartPage() {
               <button type="button" className="btn btn-lg btn-gold" onClick={() => setStep(0)}>
                 מתחילים בחינם ✦
               </button>
+              <Link className="btn btn-lg btn-ghost-light" to="/account">
+                התחברות / הרשמה
+              </Link>
               <Link className="btn btn-lg btn-ghost-light" to="/upgrade">
                 לראות מסלולים
               </Link>

@@ -8,7 +8,11 @@ export default function StickyUpgradeBar() {
   const loc = useLocation();
   if (!paywallEnabled()) return null;
   if (currentPlan() !== 'free') return null;
-  if (loc.pathname.startsWith('/upgrade') || loc.pathname.startsWith('/start')) return null;
+  if (
+    loc.pathname.startsWith('/upgrade')
+    || loc.pathname.startsWith('/start')
+    || loc.pathname.startsWith('/account')
+  ) return null;
 
   return (
     <aside className="sticky-upgrade" role="complementary" aria-label={t('שדרוג', 'Upgrade')}>

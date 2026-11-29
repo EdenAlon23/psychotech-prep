@@ -109,7 +109,7 @@ export default function ExamSwitcher() {
                 {t('החלפה בלחיצה', 'Switch in one tap')}
               </h3>
             </div>
-            <Link className="btn btn-sm btn-ghost" to="/settings#exams" onClick={() => setOpen(false)}>
+            <Link className="btn btn-sm btn-ghost" to="/account" onClick={() => setOpen(false)}>
               {t('ניהול', 'Manage')}
             </Link>
           </div>
